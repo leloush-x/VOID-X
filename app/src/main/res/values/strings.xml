@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="app_name" translatable="false">Fang Harness</string>
+    <string name="app_name" translatable="false">ᴠᴏɪᴅ x</string>
 
     <string name="agent_notification_channel">Agent activity</string>
-    <string name="agent_notification_title">Fang Harness agent is working</string>
+    <string name="agent_notification_title">ᴠᴏɪᴅ x agent is working</string>
     <string name="agent_notification_text">Running in Wolfi OS. Progress continues if you leave the app.</string>
     <string name="agent_notification_stop">Stop</string>
     <string name="agent_notification_background_title">A background task is running</string>
@@ -27,7 +27,7 @@
     <string name="agent_rpc_rejected">The agent rejected <xliff:g id="command" example="set_model">%1$s</xliff:g>.</string>
     <string name="agent_rpc_timed_out">The agent did not answer <xliff:g id="command" example="get_state">%1$s</xliff:g> in time.</string>
     <string name="agent_not_running">The agent is not running.</string>
-    <string name="agent_install_failed">Installing the Fang Harness agent failed.</string>
+    <string name="agent_install_failed">Installing the ᴠᴏɪᴅ x agent failed.</string>
 
     <!--
         Why another chat can't open: the chats already running are all busy. Built from two sentences, a count of busy

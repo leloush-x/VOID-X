@@ -13,13 +13,13 @@
     <string name="chat_save">Save</string>
     <string name="chat_cancel">Cancel</string>
     <string name="chat_reload_confirm_title">Stop and reload?</string>
-    <string name="chat_reload_confirm_text">Fang Harness is working or running background tasks. Reloading stops them.</string>
+    <string name="chat_reload_confirm_text">ᴠᴏɪᴅ x is working or running background tasks. Reloading stops them.</string>
     <string name="chat_reload_confirm">Stop and reload</string>
 
     <!-- Stream -->
     <string name="chat_starting">Starting…</string>
     <string name="chat_loading">Loading…</string>
-    <string name="chat_installing">Installing the Fang Harness agent…</string>
+    <string name="chat_installing">Installing the ᴠᴏɪᴅ x agent…</string>
     <string name="chat_retry">Retry</string>
     <string name="chat_set_up_runtime">Set up Wolfi OS</string>
     <string name="chat_exit_code">Agent stopped (exit %1$d)</string>
@@ -27,7 +27,7 @@
     <string name="chat_show_details">Show details</string>
     <string name="chat_hide_details">Hide details</string>
     <string name="chat_restart">Restart</string>
-    <string name="chat_empty">Message Fang Harness to start</string>
+    <string name="chat_empty">Message ᴠᴏɪᴅ x to start</string>
     <string name="chat_no_model">No model available</string>
     <string name="chat_sign_in">Sign in</string>
     <string name="chat_scroll_to_bottom">Scroll to bottom</string>
@@ -84,7 +84,7 @@
     <string name="chat_running">Running…</string>
 
     <!-- Composer -->
-    <string name="chat_placeholder">Message Fang Harness…</string>
+    <string name="chat_placeholder">Message ᴠᴏɪᴅ x…</string>
     <string name="chat_attach">Attach</string>
     <string name="chat_attach_photos">Photos</string>
     <string name="chat_attach_files">Files</string>
@@ -110,7 +110,7 @@
     <string name="chat_model_search_empty">No matching models</string>
     <string name="chat_reasoning">Reasoning effort</string>
 
-    <!-- Slash commands; descriptions follow Pi's own where Fang Harness does the same thing -->
+    <!-- Slash commands; descriptions follow Pi's own where ᴠᴏɪᴅ x does the same thing -->
     <string name="chat_commands_loading">Loading commands…</string>
     <string name="chat_commands_empty">No commands found</string>
     <string name="command_settings">Open settings</string>
@@ -161,7 +161,7 @@
     <!-- Extension dialogs -->
     <string name="chat_choose">Choose an option</string>
     <string name="chat_confirm_title">Confirm</string>
-    <string name="chat_input_title">Fang Harness needs input</string>
+    <string name="chat_input_title">ᴠᴏɪᴅ x needs input</string>
     <string name="chat_submit">Submit</string>
     <string name="chat_dismiss">Dismiss</string>
     <string name="chat_yes">Yes</string>
@@ -185,7 +185,7 @@
     <string name="context_window_a11y_no_data">Context window: No context data</string>
   <string name="chat_set_up_termux">Set up Termux</string>
   <string name="chat_open_termux">Open Termux</string>
-  <string name="chat_open_termux_hint">Termux shows why Fang\'s helper didn\'t start. Once it\'s running, Fang switches back on its own. If Termux asks for the setup command, tap Set up Termux.</string>
+  <string name="chat_open_termux_hint">Termux shows why ᴠᴏɪᴅ\'s helper didn\'t start. Once it\'s running, ᴠᴏɪᴅ switches back on its own. If Termux asks for the setup command, tap Set up Termux.</string>
   <string name="chat_you">You</string>
   <string name="chat_figure_added">+%1$s</string>
   <string name="chat_figure_removed">−%1$s</string>

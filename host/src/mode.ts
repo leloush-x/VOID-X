@@ -10,8 +10,8 @@ export interface ModeContext {
   signal: AbortSignal;
 }
 
-/** The `fang_result` that reports `error` as a refusal, under its code when it is a [HostError]. */
+/** The `void_result` that reports `error` as a refusal, under its code when it is a [HostError]. */
 export function failure(error: unknown): JsonObject {
-  if (error instanceof HostError) return { type: "fang_result", ok: false, error: error.message, code: error.code, i18n: error.i18n };
-  return { type: "fang_result", ok: false, error: error instanceof Error ? error.message : String(error), code: "failed" };
+  if (error instanceof HostError) return { type: "void_result", ok: false, error: error.message, code: error.code, i18n: error.i18n };
+  return { type: "void_result", ok: false, error: error instanceof Error ? error.message : String(error), code: "failed" };
 }

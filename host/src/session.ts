@@ -49,7 +49,7 @@ async function captureSessionEnv(env: HostEnv, base: NodeJS.ProcessEnv): Promise
 /**
  * The environment for Pi: what a Wolfi shell exports after its profile and `~/.bashrc`, such as API keys and PATH
  * additions, so Pi, its extensions and the commands it runs see what `pi` in the Wolfi terminal would. The startup
- * files run without the host's own variables, and Fang Harness's config directory wins over one the user exports.
+ * files run without the host's own variables, and Void's config directory wins over one the user exports.
  * Falls back to the host's environment, minus its own variables, when the capture fails.
  */
 export async function sessionEnv(env: HostEnv): Promise<NodeJS.ProcessEnv> {

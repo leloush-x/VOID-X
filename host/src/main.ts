@@ -33,7 +33,7 @@ import { utility } from "./modes/utility.js";
 import { startSyntheticProc } from "./synthetic-proc.js";
 
 const PROTOCOL = 1;
-/** Under `FANG_ROOT`: the files the launcher binds over the `/proc` entries Android denies an app. */
+/** Under `VOID_ROOT`: the files the launcher binds over the `/proc` entries Android denies an app. */
 const SYNTHETIC_PROC_DIR = "proc";
 const REQUEST_TIMEOUT_MS = 10_000;
 /** After the app hangs up, an aborted operation gets this long to unwind before the process exits. */
@@ -43,11 +43,11 @@ const EXIT_USAGE = 64;
 const EXIT_NO_REQUEST = 2;
 
 function failure(error: unknown): JsonObject {
-  if (error instanceof HostError) return { type: "fang_result", ok: false, error: error.message, code: error.code, i18n: error.i18n };
-  return { type: "fang_result", ok: false, error: error instanceof Error ? error.message : String(error), code: "failed" };
+  if (error instanceof HostError) return { type: "void_result", ok: false, error: error.message, code: error.code, i18n: error.i18n };
+  return { type: "void_result", ok: false, error: error instanceof Error ? error.message : String(error), code: "failed" };
 }
 
-/** Runs a non-rpc mode and reports its outcome as the single `fang_result` line. */
+/** Runs a non-rpc mode and reports its outcome as the single `void_result` line. */
 async function respond(ctx: ModeContext, run: (ctx: ModeContext) => Promise<JsonObject>): Promise<void> {
   ctx.signal.addEventListener(
     "abort",
@@ -58,7 +58,7 @@ async function respond(ctx: ModeContext, run: (ctx: ModeContext) => Promise<Json
   );
   try {
     const data = await run(ctx);
-    ctx.conn.send({ type: "fang_result", ok: true, data });
+    ctx.conn.send({ type: "void_result", ok: true, data });
   } catch (error) {
     if (ctx.signal.aborted) process.exit(1);
     ctx.conn.send(failure(error));
@@ -71,7 +71,7 @@ async function main(): Promise<void> {
   const env = readHostEnv();
   const port = Number(portArg);
   if (mode === undefined || env === undefined || !Number.isInteger(port) || port <= 0 || port > 65_535) {
-    process.stderr.write("usage: FANG_TOKEN=… FANG_ROOT=… PI_CODING_AGENT_DIR=… PREFIX=… host.mjs <mode> <port>\n");
+    process.stderr.write("usage: VOID_TOKEN=… VOID_ROOT=… PI_CODING_AGENT_DIR=… PREFIX=… host.mjs <mode> <port>\n");
     process.exit(EXIT_USAGE);
   }
 
@@ -80,7 +80,7 @@ async function main(): Promise<void> {
   // The /proc entries Android denies an app, before the first command runs: htop and its like read them.
   startSyntheticProc(join(env.root, SYNTHETIC_PROC_DIR));
   conn.send({
-    type: "fang_hello",
+    type: "void_hello",
     protocol: PROTOCOL,
     token: env.token,
     mode,
@@ -94,8 +94,8 @@ async function main(): Promise<void> {
   const request = await conn.firstMessage(mode === "rpc", REQUEST_TIMEOUT_MS);
   if (request === "timeout") process.exit(EXIT_NO_REQUEST);
   if (request === "closed") process.exit(1);
-  if (request.type !== "fang_request" || !isObject(request.params)) {
-    conn.send({ type: "fang_result", ok: false, error: "Expected a fang_request", code: "bad_request" });
+  if (request.type !== "void_request" || !isObject(request.params)) {
+    conn.send({ type: "void_result", ok: false, error: "Expected a void_request", code: "bad_request" });
     conn.finish();
     return;
   }
@@ -188,7 +188,7 @@ async function main(): Promise<void> {
       // Answers with nothing: the hello is the point, so the app can re-read what it reports after a settings change.
       return respond(ctx, async () => ({}));
     default:
-      conn.send({ type: "fang_result", ok: false, error: `Unknown mode ${mode}`, code: "unknown_mode" });
+      conn.send({ type: "void_result", ok: false, error: `Unknown mode ${mode}`, code: "unknown_mode" });
       conn.finish();
   }
 }

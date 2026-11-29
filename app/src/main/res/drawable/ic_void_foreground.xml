@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- VOID launcher mark: a black-hole ring inside the O of a wide VOID wordmark. Kept vector so the adaptive
+     icon needs no raster buckets; the pot vector stays untouched for SimmeringPot and notifications. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="768"
+    android:viewportHeight="768">
+    <group
+        android:pivotX="384"
+        android:pivotY="384"
+        android:scaleX="0.82"
+        android:scaleY="0.82">
+        <!-- V -->
+        <path
+            android:pathData="M104,306 L176,462 L248,306"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="30"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <!-- O: accretion glow rings around a dark core -->
+        <path
+            android:pathData="M386,274 A106,106 0 1,1 385.9,274 Z M386,308 A72,72 0 1,0 386.1,308 Z"
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd" />
+        <path
+            android:pathData="M386,284 A96,96 0 1,1 385.9,284 Z M386,304 A76,76 0 1,0 386.1,304 Z"
+            android:fillColor="#66FFFFFF"
+            android:fillType="evenOdd" />
+        <path
+            android:pathData="M280,384 L492,384"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="6" />
+        <!-- I -->
+        <path
+            android:pathData="M540,306 L540,462"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="30"
+            android:strokeLineCap="round" />
+        <!-- D -->
+        <path
+            android:pathData="M600,306 L634,306 A78,78 0 0,1 634,462 L600,462 Z"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="28"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

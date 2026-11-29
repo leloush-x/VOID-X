@@ -6,8 +6,8 @@ import { stringParam } from "../params.js";
 import { sessionFile } from "../session-file.js";
 import { containedFolder, sessionId, subagentFolder, transcriptFiles } from "../subagent-folders.js";
 
-/** The custom entry the Fang subagents extension writes into each transcript, linking it to the parent's call. */
-const ENTRY_TYPE = "fang-subagent";
+/** The custom entry the Void subagents extension writes into each transcript, linking it to the parent's call. */
+const ENTRY_TYPE = "void-subagent";
 
 /** What one transcript says about its run, or undefined when it isn't a subagent's. */
 export async function describe(path: string): Promise<JsonObject | undefined> {

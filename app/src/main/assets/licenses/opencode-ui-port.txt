@@ -1,4 +1,4 @@
-OpenCode Android (github.com/anomalyco/opencode-android, commit fc35d8f), license not supplied with the repository; Fang Harness adapts its UI design and behavior patterns across the chat, composer and session surfaces.
+OpenCode Android (github.com/anomalyco/opencode-android, commit fc35d8f), license not supplied with the repository; Void adapts its UI design and behavior patterns across the chat, composer and session surfaces.
 
 Source: github.com/anomalyco/opencode-android at commit fc35d8f (no tag; pinned commit).
 
@@ -13,4 +13,4 @@ What was adapted (design/presentation patterns and values, reimplemented in Comp
 - Catch Up deck (session catch-up cards).
 - Media viewer and draw editor presentation.
 
-License status: the upstream repository at this commit contains no LICENSE file and no per-file license notice, so the copyright holder and terms are unknown. This adaptation is included in Fang Harness on the user's explicit instruction; confirm the upstream license before any wider redistribution.
+License status: the upstream repository at this commit contains no LICENSE file and no per-file license notice, so the copyright holder and terms are unknown. This adaptation is included in Void on the user's explicit instruction; confirm the upstream license before any wider redistribution.

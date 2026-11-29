@@ -11,13 +11,13 @@ import { commandFailed, forwardLines } from "./ensure.js";
 /** How long Pi's group gets to end after SIGTERM before SIGKILL. */
 const KILL_AFTER_MS = 2000;
 
-/** The raw sources of the Pi packages in Fang Harness's config, for the extension manager. */
+/** The raw sources of the Pi packages in Void's config, for the extension manager. */
 export async function extensionPackages(ctx: ModeContext): Promise<JsonObject> {
   return { packages: packageSources(await readGlobalSettings(ctx.env.configDir)) };
 }
 
 /**
- * Runs `pi remove <source>` in Fang Harness's Pi. The config is held while Pi edits its settings, so no backup,
+ * Runs `pi remove <source>` in Void's Pi. The config is held while Pi edits its settings, so no backup,
  * restore or starting chat sees a package half-removed. Pi runs in its own process group, so hanging up stops npm or
  * git too when they keep the output open.
  */

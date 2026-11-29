@@ -48,7 +48,7 @@ const OPENROUTER_ENTRY = {
 };
 
 function success(models: unknown[]): JsonObject {
-  return { type: "fang_result", ok: true, data: { models } };
+  return { type: "void_result", ok: true, data: { models } };
 }
 
 /** Endpoints that fail the way real servers do, keyed by `/models` path. */
@@ -127,7 +127,7 @@ describe("provider_models and model_defaults", () => {
     await removeDirs(dirs);
   });
 
-  /** Runs provider_models against the local endpoint and returns the whole `fang_result`. */
+  /** Runs provider_models against the local endpoint and returns the whole `void_result`. */
   async function fetchModels(): Promise<JsonObject> {
     return await runMode("provider_models", dirs, { baseUrl, apiKey: "sk-test", api: "openai-responses" });
   }

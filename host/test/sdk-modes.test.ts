@@ -16,7 +16,7 @@ describe("modes backed by the Pi SDK", () => {
   });
 
   it("lists no sessions in a fresh config", async () => {
-    expect(await runMode("sessions", dirs, {})).toEqual({ type: "fang_result", ok: true, data: { sessions: [] } });
+    expect(await runMode("sessions", dirs, {})).toEqual({ type: "void_result", ok: true, data: { sessions: [] } });
   });
 
   /** Writes a Pi session file for [cwd] holding [messages], one entry each in a single branch. */
@@ -67,7 +67,7 @@ describe("modes backed by the Pi SDK", () => {
     const file = await writeSession(dirs.home, "s1", [USER, ASSISTANT]);
     const before = await readFile(file, "utf8");
     expect(await runMode("session_messages", dirs, { path: file })).toEqual({
-      type: "fang_result",
+      type: "void_result",
       ok: true,
       data: { messages: [USER, ASSISTANT] },
     });
@@ -97,7 +97,7 @@ describe("modes backed by the Pi SDK", () => {
     enabled: null,
   }));
 
-  it("reports Fang Harness's built-in providers and custom providers with their model settings", async () => {
+  it("reports Void's built-in providers and custom providers with their model settings", async () => {
     const provider = {
       baseUrl: "https://example.test/v1",
       api: "openai-responses",
@@ -109,7 +109,7 @@ describe("modes backed by the Pi SDK", () => {
     };
     await writeFile(path.join(dirs.configDir, "models.json"), JSON.stringify({ providers: { "codex-lb": provider } }));
     expect(await runMode("auth_status", dirs, {})).toEqual({
-      type: "fang_result",
+      type: "void_result",
       ok: true,
       data: {
         builtin: BUILTIN,
@@ -144,7 +144,7 @@ describe("modes backed by the Pi SDK", () => {
     };
     await writeFile(path.join(dirs.configDir, "models.json"), JSON.stringify({ providers: { local: provider } }));
     expect(await runMode("auth_status", dirs, {})).toEqual({
-      type: "fang_result",
+      type: "void_result",
       ok: true,
       data: {
         builtin: BUILTIN,

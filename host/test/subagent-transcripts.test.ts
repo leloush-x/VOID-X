@@ -10,7 +10,7 @@ const CREATED = Date.parse(HEADER.timestamp);
 function link(toolCallId = "tc1"): string {
   return JSON.stringify({
     type: "custom",
-    customType: "fang-subagent",
+    customType: "void-subagent",
     data: { toolCallId, agent: "Explore", description: "read hello", task: "CHILD read" },
   });
 }
@@ -27,7 +27,7 @@ describe("subagent transcript describe()", () => {
   let dir: string;
 
   beforeEach(async () => {
-    dir = await mkdtemp(path.join(os.tmpdir(), "fang-subagent-transcripts-"));
+    dir = await mkdtemp(path.join(os.tmpdir(), "void-subagent-transcripts-"));
   });
 
   afterEach(async () => {

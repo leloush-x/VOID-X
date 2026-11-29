@@ -13,8 +13,8 @@ import { positiveIntParam, stringParam } from "../params.js";
  * Bash login shell.
  */
 const SHELL_COMMAND =
-  'stty rows "$FANG_ROWS" cols "$FANG_COLS" && tty > "$FANG_TTY" && unset FANG_ROWS FANG_COLS FANG_TTY && exec /bin/bash -l';
-/** Output the host holds while Fang Harness is not reading; above it the shell waits until Fang Harness reads again. */
+  'stty rows "$VOID_ROWS" cols "$VOID_COLS" && tty > "$VOID_TTY" && unset VOID_ROWS VOID_COLS VOID_TTY && exec /bin/bash -l';
+/** Output the host holds while Void is not reading; above it the shell waits until Void reads again. */
 const OUTPUT_BACKLOG_LIMIT = 4 * 1024 * 1024;
 const STDERR_TAIL = 16 * 1024;
 /** How long a resize waits for the shell to record its terminal, which it does as it starts. */
@@ -29,7 +29,7 @@ const BUSY_POLL_MS = 1000;
 const BUSY_POLLS = 2;
 /**
  * Polls in a row that must find no work before the host reports the shell idle, so a poll landing between two
- * commands of one command line doesn't let Fang Harness's keep-alive go, which it may not get back from the background.
+ * commands of one command line doesn't let Void's keep-alive go, which it may not get back from the background.
  */
 const IDLE_POLLS = 3;
 
@@ -187,7 +187,7 @@ class Resizer {
         if (device === undefined) return;
         await execFileAsync(this.stty, ["-F", device, "rows", String(rows), "cols", String(cols)]).catch(
           (error: unknown) => {
-            process.stderr.write(`fang-host terminal: resize failed: ${String(error)}\n`);
+            process.stderr.write(`void-host terminal: resize failed: ${String(error)}\n`);
           },
         );
       }
@@ -208,9 +208,9 @@ class Resizer {
 
 /**
  * Runs the user's login shell on a pseudo-terminal in `cwd`, through Wolfi's `script` package.
- * After the request the connection stays JSONL both ways: Fang Harness sends `input` (base64 bytes) and `resize`
+ * After the request the connection stays JSONL both ways: Void sends `input` (base64 bytes) and `resize`
  * (`rows`, `cols`); the host sends `output` (base64 bytes), `busy` (`busy`) whenever work starts or stops running in
- * the shell, and, once the shell has gone, one `fang_exit`. Closing the connection ends the shell.
+ * the shell, and, once the shell has gone, one `void_exit`. Closing the connection ends the shell.
  */
 export async function terminal(ctx: ModeContext): Promise<void> {
   const cwd = stringParam(ctx.params, "cwd");
@@ -230,9 +230,9 @@ export async function terminal(ctx: ModeContext): Promise<void> {
       ...base,
       TERM: "xterm-256color",
       COLORTERM: "truecolor",
-      FANG_ROWS: String(rows),
-      FANG_COLS: String(cols),
-      FANG_TTY: deviceFile,
+      VOID_ROWS: String(rows),
+      VOID_COLS: String(cols),
+      VOID_TTY: deviceFile,
     },
     stdio: ["pipe", "pipe", "pipe"],
   });
@@ -269,7 +269,7 @@ export async function terminal(ctx: ModeContext): Promise<void> {
     reported = true;
     stopWatching();
     void rm(deviceFile, { force: true }).finally(() => {
-      conn.send({ type: "fang_exit", code, signal, stderr });
+      conn.send({ type: "void_exit", code, signal, stderr });
       conn.finish();
     });
   };

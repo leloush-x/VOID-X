@@ -13,11 +13,11 @@ declare module "vitest" {
 
 /** Tests run the production bundle (`pnpm run build`) as a child process, as Wolfi OS would. */
 export default async function setup(project: TestProject): Promise<() => Promise<void>> {
-  const dir = await mkdtemp(path.join(os.tmpdir(), "fang-host-bundle-"));
+  const dir = await mkdtemp(path.join(os.tmpdir(), "void-host-bundle-"));
   await promisify(execFile)("pnpm", ["run", "--silent", "build"], {
     cwd: path.join(import.meta.dirname, ".."),
     env: { ...process.env, OUT: dir },
   });
-  project.provide("hostBundle", path.join(dir, "fang-host.mjs"));
+  project.provide("hostBundle", path.join(dir, "void-host.mjs"));
   return () => rm(dir, { recursive: true, force: true });
 }

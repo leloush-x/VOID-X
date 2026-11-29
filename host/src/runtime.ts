@@ -3,7 +3,7 @@ import { loadPi } from "./env.js";
 import type { ModeContext } from "./mode.js";
 
 /**
- * Pi's own providers Fang connects, and how: OAuth for the Claude and ChatGPT subscriptions, an
+ * Pi's own providers Void connects, and how: OAuth for the Claude and ChatGPT subscriptions, an
  * API key for Gemini, the Z.ai Coding Plan, Kimi Code, OpenRouter and NVIDIA NIM.
  */
 const LOGIN_TYPES: Record<string, "oauth" | "api_key"> = {
@@ -19,14 +19,14 @@ const LOGIN_TYPES: Record<string, "oauth" | "api_key"> = {
 export const BUILTIN_PROVIDERS: readonly string[] = Object.keys(LOGIN_TYPES);
 
 /**
- * Where the providers Fang connects with an API key list the models their key may use, under their base
+ * Where the providers Void connects with an API key list the models their key may use, under their base
  * URL. Gemini's list has its own shape, so it has none here. These providers' models stay out of scope
  * after sign-in until the user picks some from the list. NVIDIA NIM has none on purpose: its models come
  * from Pi's own catalogue, so they are selectable straight away.
  */
 const MODEL_LIST_PATHS: Record<string, string> = { zai: "/models", "kimi-coding": "/models", openrouter: "/models/user" };
 
-/** How Fang signs in to one of `BUILTIN_PROVIDERS`; undefined for any other provider. */
+/** How Void signs in to one of `BUILTIN_PROVIDERS`; undefined for any other provider. */
 export function loginType(providerId: string): "oauth" | "api_key" | undefined {
   return Object.hasOwn(LOGIN_TYPES, providerId) ? LOGIN_TYPES[providerId] : undefined;
 }

@@ -54,7 +54,7 @@ jobs:
       - name: Verify the Wolfi runtime is packaged
         run: |
           for path in \
-            assets/fang-host.mjs \
+            assets/void-host.mjs \
             lib/arm64-v8a/libproot.so \
             lib/arm64-v8a/libloader.so \
             lib/x86_64/libproot.so \

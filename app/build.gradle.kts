@@ -35,7 +35,7 @@ val hostInstall = tasks.register<Exec>("hostInstall") {
 }
 
 val hostBuild = tasks.register<HostBundle>("hostBuild") {
-  description = "Bundles the Wolfi host into the fang-host.mjs APK asset, and the Pi extensions Fang Harness ships."
+  description = "Bundles the Wolfi host into the void-host.mjs APK asset, and the Pi extensions ᴠᴏɪᴅ x ships."
   dependsOn(hostInstall)
   workingDir = hostDir.asFile
   inputs.dir(hostDir.dir("src"))
@@ -349,11 +349,11 @@ tasks.matching { it.name.startsWith("configureCMake") || it.name.startsWith("bui
 }
 
 android {
-  namespace = "io.leloush.fang"
+  namespace = "io.void.harness"
   compileSdk = 37
 
   defaultConfig {
-    applicationId = "io.leloush.fang"
+    applicationId = "void.harness.io"
     minSdk = 29
     targetSdk = 37
     // Release builds get both from .github/workflows/release.yml; local builds keep these placeholders.
@@ -382,14 +382,14 @@ android {
     compose = true
   }
 
-  // Android 13 and later list Fang Harness under Settings › Apps › Language with every locale it has strings for, read from
+  // Android 13 and later list ᴠᴏɪᴅ x under Settings › Apps › Language with every locale it has strings for, read from
   // the values-* folders; src/main/res/resources.properties names the locale of the unqualified values folder.
   androidResources { generateLocaleConfig = true }
 
   // Debug builds carry the en-XA and ar-XB pseudolocales: switched to one, any text that skips the string resources
   // stays plain English, and layouts show how they take longer or right-to-left text.
   //
-  // Debug builds are Fang Harness Dev, installable beside the release. Their own package and private files keep each
+  // Debug builds are ᴠᴏɪᴅ x Dev, installable beside the release. Their own package and private files keep each
   // build's Wolfi runtime and Pi state separate.
   buildTypes {
     debug {

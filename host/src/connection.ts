@@ -34,7 +34,7 @@ export class Connection {
       this.receive(line);
     });
     const hangUp = (): void => {
-      this.abort.abort(new Error("Fang closed the connection"));
+      this.abort.abort(new Error("Void closed the connection"));
     };
     socket.on("data", this.onData);
     socket.on("error", () => {
@@ -96,7 +96,7 @@ export class Connection {
     try {
       message = JSON.parse(line);
     } catch {
-      process.stderr.write("fang-host: ignoring malformed line\n");
+      process.stderr.write("void-host: ignoring malformed line\n");
       return;
     }
     if (!isObject(message)) return;

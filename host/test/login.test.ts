@@ -8,16 +8,16 @@ import { type Dirs, installRealPi, makeDirs, removeDirs, runMode, runOp, startHo
 async function login(dirs: Dirs, providerId: string, answer: string): Promise<{ prompts: unknown[]; result: JsonObject }> {
   const { run } = await startHost("login", dirs);
   await run.next();
-  run.send({ type: "fang_request", params: { providerId } });
+  run.send({ type: "void_request", params: { providerId } });
   const prompts: unknown[] = [];
   for (;;) {
     const message = await run.next();
     if (message === undefined) throw new Error("login closed without a result");
-    if (message.type === "fang_auth_prompt") {
+    if (message.type === "void_auth_prompt") {
       prompts.push(message.prompt);
-      run.send({ type: "fang_auth_response", id: message.id, value: answer });
+      run.send({ type: "void_auth_response", id: message.id, value: answer });
     }
-    if (message.type === "fang_result") {
+    if (message.type === "void_result") {
       await run.exited;
       return { prompts, result: message };
     }
@@ -139,7 +139,7 @@ describe("login", () => {
     expect(JSON.parse(await readFile(settingsPath, "utf8"))).toMatchObject({ enabledModels: ["openrouter/google/gemma-4-31b-it:free"] });
   });
 
-  it("rejects a provider Fang does not connect", async () => {
+  it("rejects a provider Void does not connect", async () => {
     expect(await runMode("login", dirs, { providerId: "vercel-ai-gateway" })).toMatchObject({ ok: false, code: "bad_params" });
   });
 });

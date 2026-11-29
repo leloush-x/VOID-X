@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(fang-syntax LANGUAGES C)
+project(void-syntax LANGUAGES C)
 
 # The pinned sources fetched by Gradle's fetchTreeSitterSources task.
 if(NOT TREE_SITTER_SOURCES)
@@ -53,15 +53,15 @@ foreach(dir ${GRAMMAR_DIRS})
   list(APPEND GRAMMAR_FILES ${files})
 endforeach()
 
-add_library(fang-syntax SHARED syntax.c ${TS}/tree-sitter/lib/src/lib.c ${GRAMMAR_FILES})
+add_library(void-syntax SHARED syntax.c ${TS}/tree-sitter/lib/src/lib.c ${GRAMMAR_FILES})
 
-target_include_directories(fang-syntax PRIVATE ${TS}/tree-sitter/lib/include ${TS}/tree-sitter/lib/src)
+target_include_directories(void-syntax PRIVATE ${TS}/tree-sitter/lib/include ${TS}/tree-sitter/lib/src)
 
 # tree-sitter's own build flags; with symbols hidden, only the JNI functions are exported.
-target_compile_definitions(fang-syntax PRIVATE _POSIX_C_SOURCE=200112L _DEFAULT_SOURCE TREE_SITTER_HIDE_SYMBOLS)
+target_compile_definitions(void-syntax PRIVATE _POSIX_C_SOURCE=200112L _DEFAULT_SOURCE TREE_SITTER_HIDE_SYMBOLS)
 
 # JNI fixes every native function's signature, so unused env and class parameters are expected.
-target_compile_options(fang-syntax PRIVATE -Wall -Wextra -Werror -Wno-unused-parameter)
+target_compile_options(void-syntax PRIVATE -Wall -Wextra -Werror -Wno-unused-parameter)
 
 # Third-party sources build at -O2 without warnings, even in debug builds, where parsing at -O0
 # would lag behind a streaming reply.

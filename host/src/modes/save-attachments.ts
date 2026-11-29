@@ -25,7 +25,7 @@ function uniqueName(name: string, taken: Set<string>): string {
 }
 
 /**
- * Writes files attached in the app into a fresh folder under `$FANG_ROOT/attachments`, where Pi's
+ * Writes files attached in the app into a fresh folder under `$VOID_ROOT/attachments`, where Pi's
  * tools can read them; Pi's RPC `prompt` itself only carries images.
  */
 export async function saveAttachments(ctx: ModeContext): Promise<JsonObject> {

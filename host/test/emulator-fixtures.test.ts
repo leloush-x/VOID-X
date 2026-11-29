@@ -1,6 +1,6 @@
 /**
  * The emulator test fixtures in `fixtures/emulator/`, loaded by a real Pi from their files the way Pi loads them from
- * `~/.fang-dev/pi/extensions/`, with Fang Harness subagents.
+ * `~/.void-dev/pi/extensions/`, with Void subagents.
  */
 import { readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -18,29 +18,29 @@ import {
   makeDir,
   makeParent,
   messageText,
-  fangSubagents,
+  voidSubagents,
   removeChannel,
   removeDir,
   subagentResults,
 } from "./subagents-harness.js";
 
 const FIXTURES = path.join(import.meta.dirname, "fixtures/emulator");
-const MODEL = path.join(FIXTURES, "fang-test-model/index.ts");
-const GATE = path.join(FIXTURES, "fang-test-gate/index.ts");
+const MODEL = path.join(FIXTURES, "void-test-model/index.ts");
+const GATE = path.join(FIXTURES, "void-test-gate/index.ts");
 
 let dir: Dir;
 let channel: FakeChannel;
 
 beforeEach(async () => {
   dir = await makeDir();
-  process.env.FANG_TEST_MODEL_FAST = "1";
+  process.env.VOID_TEST_MODEL_FAST = "1";
   channel = installChannel();
 });
 
 afterEach(async () => {
   removeChannel();
-  delete process.env.FANG_TEST_GATE_SUBAGENT;
-  delete process.env.FANG_TEST_MODEL_FAST;
+  delete process.env.VOID_TEST_GATE_SUBAGENT;
+  delete process.env.VOID_TEST_MODEL_FAST;
   await removeDir(dir);
 });
 
@@ -59,7 +59,7 @@ const askUser: ExtensionFactory = (pi) => {
 };
 
 /** A parent on the scripted model, with the fixtures Pi loads from their files. */
-async function scripted(ui: FakeUi, paths: string[], extensions: ExtensionFactory[] = [fangSubagents]): Promise<AgentSession> {
+async function scripted(ui: FakeUi, paths: string[], extensions: ExtensionFactory[] = [voidSubagents]): Promise<AgentSession> {
   // The faux model only starts the session; every request goes to the scripted model.
   const { session } = await makeParent(dir, () => fauxAssistantMessage("wrong model"), {
     ui,
@@ -67,8 +67,8 @@ async function scripted(ui: FakeUi, paths: string[], extensions: ExtensionFactor
     extensionPaths: paths,
     tools: ["read", "bash", "edit", "write", "subagent", "ask_user"],
   });
-  const model = session.modelRuntime.getModel("fang-test", "scripted");
-  if (!model) throw new Error("the fang-test provider didn't register its model");
+  const model = session.modelRuntime.getModel("void-test", "scripted");
+  if (!model) throw new Error("the void-test provider didn't register its model");
   await session.setModel(model);
   return session;
 }
@@ -78,7 +78,7 @@ function reply(session: AgentSession): string {
   return last && last.role === "assistant" ? messageText(last) : "";
 }
 
-describe("fang-test-model", () => {
+describe("void-test-model", () => {
   it("answers in a real Pi session and drives an Explore subagent", async () => {
     await writeFile(path.join(dir.cwd, "README.md"), "Project readme\n");
     const session = await scripted(fakeUi(channel), [MODEL]);
@@ -93,7 +93,7 @@ describe("fang-test-model", () => {
   it("lists its keywords for a message without one", async () => {
     const session = await scripted(fakeUi(channel), [MODEL]);
     await session.prompt("hello");
-    expect(reply(session)).toMatch(/^Fang Harness test model\. Send one of these keywords: sa-one-explore, /);
+    expect(reply(session)).toMatch(/^Void test model\. Send one of these keywords: sa-one-explore, /);
     session.dispose();
   });
 
@@ -153,17 +153,17 @@ describe("fang-test-model", () => {
     const results = [...subagentResults(session).values()];
     expect(results).toHaveLength(8);
     expect(results.filter((result) => result.isError).map((result) => messageText(result))).toEqual([
-      "The subagent failed: Fang Harness test model: scripted provider failure",
+      "The subagent failed: Void test model: scripted provider failure",
     ]);
-    expect(channel.latest()[4]).toMatchObject({ status: "failed", error: "Fang Harness test model: scripted provider failure" });
+    expect(channel.latest()[4]).toMatchObject({ status: "failed", error: "Void test model: scripted provider failure" });
     session.dispose();
   });
 
   it("calls ask_user from a subagent", async () => {
     const ui = fakeUi(channel, (asked) => (asked.kind === "select" ? "Yes" : true));
-    const session = await scripted(ui, [MODEL], [askUser, fangSubagents]);
+    const session = await scripted(ui, [MODEL], [askUser, voidSubagents]);
     await session.prompt("sa-ask");
-    expect(ui.asked).toEqual([expect.objectContaining({ title: "Fang Harness test question: which do you pick?" })]);
+    expect(ui.asked).toEqual([expect.objectContaining({ title: "Void test question: which do you pick?" })]);
     expect(ui.asked[0]?.runs).toEqual([expect.objectContaining({ inFlight: 1 })]);
     const [result] = subagentResults(session).values();
     expect(messageText(result)).toBe("Subagent 1 finished (ok: The user picked Yes).");
@@ -181,15 +181,15 @@ describe("fang-test-model", () => {
   });
 });
 
-describe("fang-test-gate", () => {
+describe("void-test-gate", () => {
   it("asks about a subagent's write, and 'for this chat' covers the next one", async () => {
     const ui = fakeUi(channel, () => "Yes, for this chat");
     const session = await scripted(ui, [MODEL, GATE]);
     await session.prompt("sa-general-edit");
     expect(ui.asked).toEqual([
-      expect.objectContaining({ title: "Allow write: fang-subagent-test.txt?", message: "Yes|Yes, for this chat|No" }),
+      expect.objectContaining({ title: "Allow write: void-subagent-test.txt?", message: "Yes|Yes, for this chat|No" }),
     ]);
-    expect(readFileSync(path.join(dir.cwd, "fang-subagent-test.txt"), "utf8")).toBe("Written by a Fang Harness test subagent.\n");
+    expect(readFileSync(path.join(dir.cwd, "void-subagent-test.txt"), "utf8")).toBe("Written by a Void test subagent.\n");
     await session.prompt("sa-general-edit");
     expect(ui.asked).toHaveLength(1);
     session.dispose();
@@ -205,9 +205,9 @@ describe("fang-test-gate", () => {
   });
 
   it("asks about subagent calls when switched on, after its delay", async () => {
-    process.env.FANG_TEST_GATE_SUBAGENT = "1";
-    await mkdir(path.join(dir.agentDir, "fang-test-gate"), { recursive: true });
-    await writeFile(path.join(dir.agentDir, "fang-test-gate", "delay-ms"), "50");
+    process.env.VOID_TEST_GATE_SUBAGENT = "1";
+    await mkdir(path.join(dir.agentDir, "void-test-gate"), { recursive: true });
+    await writeFile(path.join(dir.agentDir, "void-test-gate", "delay-ms"), "50");
     const ui = fakeUi(channel, () => "Yes");
     const session = await scripted(ui, [MODEL, GATE]);
     await session.prompt("sa-agent:General");

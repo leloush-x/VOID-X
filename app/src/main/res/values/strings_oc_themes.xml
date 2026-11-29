@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Palette family names in Settings → Appearance. Brand names stay in English, like the themes themselves. -->
-    <string name="oc_theme_fang" translatable="false">Fang</string>
+    <string name="oc_theme_fang" translatable="false">ᴠᴏɪᴅ</string>
     <string name="oc_theme_tokyo_night" translatable="false">Tokyo Night</string>
     <string name="oc_theme_catppuccin" translatable="false">Catppuccin</string>
     <string name="oc_theme_dracula" translatable="false">Dracula</string>

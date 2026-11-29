@@ -19,7 +19,7 @@ describe("utility mode", () => {
     ({ run } = await startHost("utility", dirs));
     // The host answers its hello, then waits for a request before the mode starts, as every mode does.
     await run.next();
-    run.send({ type: "fang_request", params: {} });
+    run.send({ type: "void_request", params: {} });
   }
 
   afterEach(async () => {
@@ -30,7 +30,7 @@ describe("utility mode", () => {
   /** Sends the operation [op] and returns the answer carrying its id. */
   async function ask(op: string, params: JsonObject = {}): Promise<JsonObject | undefined> {
     const id = ++nextId;
-    run.send({ type: "fang_utility_request", id, op, params });
+    run.send({ type: "void_utility_request", id, op, params });
     for (;;) {
       const message = await run.next();
       if (message === undefined || message.id === id) return message;
@@ -40,7 +40,7 @@ describe("utility mode", () => {
   it("says it is ready", async () => {
     await start();
 
-    expect(await run.next()).toEqual({ type: "fang_utility_ready" });
+    expect(await run.next()).toEqual({ type: "void_utility_ready" });
   });
 
   it("answers more than one question from the same host", async () => {
@@ -50,9 +50,9 @@ describe("utility mode", () => {
     const first = await ask("sessions");
     const second = await ask("sessions");
 
-    expect(first?.type).toBe("fang_result");
+    expect(first?.type).toBe("void_result");
     expect(first?.id).toBe(1);
-    expect(second?.type).toBe("fang_result");
+    expect(second?.type).toBe("void_result");
     expect(second?.id).toBe(2);
   });
 
@@ -62,7 +62,7 @@ describe("utility mode", () => {
    */
   it("registers every operation the app sends to the utility host", async () => {
     const client = await readFile(
-      path.join(import.meta.dirname, "../../app/src/main/kotlin/io/leloush/fang/host/HostClient.kt"),
+      path.join(import.meta.dirname, "../../app/src/main/kotlin/io/void/harness/host/HostClient.kt"),
       "utf8",
     );
     const ops = [...new Set([...client.matchAll(/utilityData\(\s*"([a-z_]+)"/g)].map((match) => match[1] as string))];
@@ -83,7 +83,7 @@ describe("utility mode", () => {
 
     const answer = await ask("nonsense");
 
-    expect(answer?.type).toBe("fang_result");
+    expect(answer?.type).toBe("void_result");
     expect(answer?.ok).toBe(false);
     expect(answer?.code).toBe("unknown_op");
   });
@@ -96,9 +96,9 @@ describe("utility mode", () => {
     const failed = await ask("sessions");
     const after = await ask("sessions");
 
-    expect(failed?.type).toBe("fang_result");
+    expect(failed?.type).toBe("void_result");
     expect(failed?.ok).toBe(false);
     expect(typeof failed?.code).toBe("string");
-    expect(after?.type).toBe("fang_result");
+    expect(after?.type).toBe("void_result");
   });
 });

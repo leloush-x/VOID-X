@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "fang-harness"
+rootProject.name = "void-x"
 include(":app")
 include(":wolfi-core")

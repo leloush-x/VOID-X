@@ -13,7 +13,7 @@ export type PiSdk = typeof PiModule;
 /** Values the Wolfi launcher exports before exec'ing node. */
 export interface HostEnv {
   token: string;
-  /** Fang Harness-managed state, including the pinned Pi install. */
+  /** Void-managed state, including the pinned Pi install. */
   root: string;
   /** `PI_CODING_AGENT_DIR`: Pi's config, sessions and user-installed packages. */
   configDir: string;
@@ -35,7 +35,7 @@ export interface HostText {
   args?: Record<string, string | number | HostText>;
 }
 
-/** A failure with a machine-readable code, reported as `fang_result` `ok:false`; [i18n] names [message] for the app. */
+/** A failure with a machine-readable code, reported as `void_result` `ok:false`; [i18n] names [message] for the app. */
 export class HostError extends Error {
   constructor(
     readonly code: string,
@@ -70,7 +70,7 @@ export async function piEntry(root: string): Promise<string> {
  * an install that was cut off counts as unfinished even though the manifests already match.
  */
 export function piInstallingMarker(root: string): string {
-  return join(root, "pi", ".fang-installing");
+  return join(root, "pi", ".void-installing");
 }
 
 /** Whether the last install of the runtime finished and Pi's CLI script is still on disk. */
@@ -87,7 +87,7 @@ function exists(path: string): Promise<boolean> {
   );
 }
 
-/** The installed Pi version, or null when Fang has not installed Pi yet. */
+/** The installed Pi version, or null when Void has not installed Pi yet. */
 export async function installedPiVersion(root: string): Promise<string | null> {
   try {
     const manifest = JSON.parse(await readFile(join(piPackageDir(root), "package.json"), "utf8")) as unknown;
@@ -115,8 +115,8 @@ export async function loadPi(root: string): Promise<PiSdk> {
 }
 
 export function readHostEnv(): HostEnv | undefined {
-  const token = process.env.FANG_TOKEN;
-  const root = process.env.FANG_ROOT;
+  const token = process.env.VOID_TOKEN;
+  const root = process.env.VOID_ROOT;
   const configDir = process.env.PI_CODING_AGENT_DIR;
   const prefix = process.env.PREFIX;
   if (!token || !root || !configDir || !prefix) return undefined;
@@ -124,7 +124,7 @@ export function readHostEnv(): HostEnv | undefined {
     token,
     root,
     configDir,
-    home: process.env.FANG_HOME || process.env.HOME || os.homedir(),
+    home: process.env.VOID_HOME || process.env.HOME || os.homedir(),
     prefix,
     sharedStorage: process.env.EXTERNAL_STORAGE || "/sdcard",
   };
@@ -147,11 +147,11 @@ export async function grantedSharedStorage(env: HostEnv): Promise<string | null>
 
 /** The host's own variables, which Pi, shells and the commands they run never inherit. */
 export function withoutHostVariables(environment: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
-  const { FANG_TOKEN: _token, FANG_ROOT: _root, FANG_HOME: _home, PI_CODING_AGENT_DIR: _configDir, ...rest } = environment;
+  const { VOID_TOKEN: _token, VOID_ROOT: _root, VOID_HOME: _home, PI_CODING_AGENT_DIR: _configDir, ...rest } = environment;
   return rest;
 }
 
-/** `~/.fang/backups` (`~/.fang-dev/backups` for the debug build): the private backups folder, used when shared storage is not granted. */
+/** `~/.void/backups` (`~/.void-dev/backups` for the debug build): the private backups folder, used when shared storage is not granted. */
 export function backupsDir(env: HostEnv): string {
   return join(dirname(env.configDir), "backups");
 }

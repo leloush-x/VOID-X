@@ -118,27 +118,27 @@ async function search(query: string, found: Place[], home: string, cancelled: ()
 }
 
 /**
- * Long-lived folder listing for the app's folder browser: sends `fang_places` once, then answers
- * each `fang_list` with a `fang_listing` and each `fang_search` with `fang_search_results`
+ * Long-lived folder listing for the app's folder browser: sends `void_places` once, then answers
+ * each `void_list` with a `void_listing` and each `void_search` with `void_search_results`
  * until the app hangs up. Listing failures are part of the listing, so the browser can show them in
  * place. A search still running when the next arrives stops without answering.
  */
 export async function browse(ctx: ModeContext): Promise<JsonObject> {
   const home = ctx.env.home;
   const found = await places(ctx.env);
-  ctx.conn.send({ type: "fang_places", places: found });
+  ctx.conn.send({ type: "void_places", places: found });
   let latestSearch: number | undefined;
   ctx.conn.listen((message) => {
     const { id } = message;
     if (typeof id !== "number") return;
-    if (message.type === "fang_list" && typeof message.path === "string") {
+    if (message.type === "void_list" && typeof message.path === "string") {
       void listing(message.path, home).then((result) => {
-        ctx.conn.send({ type: "fang_listing", id, ...result });
+        ctx.conn.send({ type: "void_listing", id, ...result });
       });
-    } else if (message.type === "fang_search" && typeof message.query === "string") {
+    } else if (message.type === "void_search" && typeof message.query === "string") {
       latestSearch = id;
       void search(message.query, found, home, () => latestSearch !== id).then((paths) => {
-        if (paths !== undefined && latestSearch === id) ctx.conn.send({ type: "fang_search_results", id, paths });
+        if (paths !== undefined && latestSearch === id) ctx.conn.send({ type: "void_search_results", id, paths });
       });
     }
   });

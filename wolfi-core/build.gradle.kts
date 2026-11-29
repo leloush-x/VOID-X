@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-  namespace = "io.leloush.fang.wolfi"
+  namespace = "io.void.harness.wolfi"
   compileSdk = 37
   ndkVersion = "30.0.16248370"
 

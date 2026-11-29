@@ -115,10 +115,10 @@ describe("subscription_models", () => {
   });
 
   it("has no list for Gemini, whose models come from Pi's catalogue", async () => {
-    expect(await runOp("subscription_models", dirs, { providerId: "google" })).toEqual({ type: "fang_result", ok: true, data: {} });
+    expect(await runOp("subscription_models", dirs, { providerId: "google" })).toEqual({ type: "void_result", ok: true, data: {} });
   });
 
-  it.each(["anthropic", "vercel-ai-gateway"])("refuses %s, which Fang doesn't connect with a key", async (providerId) => {
+  it.each(["anthropic", "vercel-ai-gateway"])("refuses %s, which Void doesn't connect with a key", async (providerId) => {
     expect(await runOp("subscription_models", dirs, { providerId })).toMatchObject({ ok: false, code: "bad_params" });
   });
 

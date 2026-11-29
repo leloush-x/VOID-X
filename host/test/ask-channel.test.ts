@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { FangChannel } from "../src/pi-extensions/fang-channel.js";
+import type { VoidChannel } from "../src/pi-extensions/void-channel.js";
 import {
   askViaChannel,
   decodeAskResponse,
   encodeAskRequest,
   type ChannelAnswer,
-} from "../src/pi-extensions/fang-ask-user/fang-ask-channel.js";
+} from "../src/pi-extensions/void-ask-user/void-ask-channel.js";
 
 const ID = "ask-1";
 
@@ -59,7 +59,7 @@ describe("ask channel wire format", () => {
 function fakeChannel() {
   const handlers = new Map<string, (data: unknown) => void>();
   const sent: unknown[] = [];
-  const channel: FangChannel = {
+  const channel: VoidChannel = {
     send(topic, data) {
       if (topic === "ask") sent.push(data);
     },

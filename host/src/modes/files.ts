@@ -205,33 +205,33 @@ async function makeFolder(root: string, raw: string, rawName: string): Promise<J
 }
 
 /**
- * Long-lived workspace file access for the app's file browser: sends `fang_files_ready`, then answers
+ * Long-lived workspace file access for the app's file browser: sends `void_files_ready`, then answers
  * concurrently, echoing each request's `id`, until the app hangs up:
- * - `fang_files_list {root, path}` with `fang_files_listing {path, entries}`, each entry
+ * - `void_files_list {root, path}` with `void_files_listing {path, entries}`, each entry
  *   `{name, path, kind: "file" | "directory", size, modified}` (epoch ms), folders first. Links are
  *   followed; dangling ones and those leading out of the workspace are left out.
- * - `fang_files_read {root, path}` with `fang_files_file {path, size, kind, content?}`: `image`
+ * - `void_files_read {root, path}` with `void_files_file {path, size, kind, content?}`: `image`
  *   (base64), `text` (UTF-8), `binary` or `too_large`, the last two without content.
- * - `fang_files_mkdir {root, path, name}` with `fang_files_made {path}` naming the new folder.
+ * - `void_files_mkdir {root, path, name}` with `void_files_made {path}` naming the new folder.
  * `root` is absolute; every other path is relative to it, `/`-separated, `.` for the root itself, and
  * may not leave it. Failures are an `error` in the reply, with its `errorI18n`, so the browser can show them in place.
  */
 export async function files(ctx: ModeContext): Promise<JsonObject> {
-  ctx.conn.send({ type: "fang_files_ready" });
+  ctx.conn.send({ type: "void_files_ready" });
   ctx.conn.listen((message) => {
     const { id, root, path } = message;
     if (typeof id !== "number" || typeof root !== "string" || typeof path !== "string") return;
-    if (message.type === "fang_files_list") {
+    if (message.type === "void_files_list") {
       void list(root, path).then((result) => {
-        ctx.conn.send({ type: "fang_files_listing", id, ...result });
+        ctx.conn.send({ type: "void_files_listing", id, ...result });
       });
-    } else if (message.type === "fang_files_read") {
+    } else if (message.type === "void_files_read") {
       void read(root, path).then((result) => {
-        ctx.conn.send({ type: "fang_files_file", id, ...result });
+        ctx.conn.send({ type: "void_files_file", id, ...result });
       });
-    } else if (message.type === "fang_files_mkdir" && typeof message.name === "string") {
+    } else if (message.type === "void_files_mkdir" && typeof message.name === "string") {
       void makeFolder(root, path, message.name).then((result) => {
-        ctx.conn.send({ type: "fang_files_made", id, ...result });
+        ctx.conn.send({ type: "void_files_made", id, ...result });
       });
     }
   });

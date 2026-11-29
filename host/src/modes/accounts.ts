@@ -7,7 +7,7 @@ import { stringParam } from "../params.js";
 import { withConfigLock } from "../config-lock.js";
 import { BUILTIN_PROVIDERS, createRuntime } from "../runtime.js";
 
-const ACCOUNTS_FILE = "fang-accounts.json";
+const ACCOUNTS_FILE = "void-accounts.json";
 const VERSION = 1;
 
 type AccountKind = "api_key" | "oauth";
@@ -339,7 +339,7 @@ export interface PickedAccount {
 
 /**
  * Reads Pi's `auth.json`, a `providerId → credential` map; empty when it is missing or does not hold one. Every field of a
- * credential is kept, so writing it back never drops what Pi stores that Fang does not model (e.g. an API key's `env`).
+ * credential is kept, so writing it back never drops what Pi stores that Void does not model (e.g. an API key's `env`).
  */
 async function readAuthFile(configDir: string): Promise<Record<string, JsonObject>> {
   let raw: string;

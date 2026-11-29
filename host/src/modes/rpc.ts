@@ -15,7 +15,7 @@ import { folderNotFound, HostError, installedPiVersion, loadPi, piEntry } from "
 import { isObject } from "../framing.js";
 import type { ModeContext } from "../mode.js";
 import { nullableStringParam, stringParam } from "../params.js";
-import { installedFangExtensionFiles, fangExtensionFingerprintsParam } from "../fang-extensions.js";
+import { installedVoidExtensionFiles, voidExtensionFingerprintsParam } from "../void-extensions.js";
 import { SYSTEM_APPEND } from "../prompt.js";
 import { openSettingsIfValid, readGlobalSettings, userPackages, type UserPackages } from "../settings.js";
 import { pickAccount, writeStoredCredential } from "./accounts.js";
@@ -26,19 +26,19 @@ const STDERR_TAIL = 16 * 1024;
 const TERM_AFTER_MS = 5000;
 const KILL_AFTER_MS = 5000;
 /**
- * Pi output the host holds while Fang Harness is not reading, for example while the phone has frozen Fang Harness with the screen
- * off. Below this Pi never waits on Fang Harness; above it Pi waits until Fang Harness reads again, so the host's memory stays
+ * Pi output the host holds while Void is not reading, for example while the phone has frozen Void with the screen
+ * off. Below this Pi never waits on Void; above it Pi waits until Void reads again, so the host's memory stays
  * bounded.
  */
 const OUTPUT_BACKLOG_LIMIT = 32 * 1024 * 1024;
-const WEB_ACCESS_EXTENSION = "fang-web-access";
+const WEB_ACCESS_EXTENSION = "void-web-access";
 /**
- * The packages whose tools a Fang Harness extension also registers, by extension name. Pi exits when two extensions
- * register one tool, so a user who installed the package gets Pi's extension and Fang Harness leaves its copy out.
+ * The packages whose tools a Void extension also registers, by extension name. Pi exits when two extensions
+ * register one tool, so a user who installed the package gets Pi's extension and Void leaves its copy out.
  */
 const REPLACED_BY_PACKAGES: Record<string, { npm?: string; git?: string }> = {
   [WEB_ACCESS_EXTENSION]: { npm: "pi-web-access" },
-  "fang-ask-user": { npm: "pi-ask-user", git: "github.com/edlsh/pi-ask-user" },
+  "void-ask-user": { npm: "pi-ask-user", git: "github.com/edlsh/pi-ask-user" },
 };
 
 /** Keeps only the newest bytes of Pi's stderr for the exit report. */
@@ -60,10 +60,10 @@ class TailBuffer {
  * dropped connection can be traced to its side.
  */
 function note(message: string): void {
-  process.stderr.write(`fang-host rpc ${new Date().toISOString()}: ${message}\n`);
+  process.stderr.write(`void-host rpc ${new Date().toISOString()}: ${message}\n`);
 }
 
-/** Notes a channel line from [from] that the host dropped, which only a bug in Fang Harness sends. */
+/** Notes a channel line from [from] that the host dropped, which only a bug in Void sends. */
 function droppedChannelLine(from: string): (reason: string) => void {
   return (reason) => note(`dropped a channel line from ${from}: ${reason}`);
 }
@@ -78,7 +78,7 @@ function replacedByUserPackage(extension: string, installed: UserPackages): bool
 
 /**
  * Copies Pi's stdout through [merger] to the socket like `pipe`, but lets up to `OUTPUT_BACKLOG_LIMIT` bytes queue in
- * the socket instead of pipe's 16 KiB, so Pi keeps working while Fang Harness is not reading. Never ends the socket: the exit
+ * the socket instead of pipe's 16 KiB, so Pi keeps working while Void is not reading. Never ends the socket: the exit
  * line follows Pi's output. Once the socket is gone the output is dropped, so a Pi waiting to write gets going again
  * and sees its stdin close instead of waiting for SIGTERM.
  */
@@ -93,7 +93,7 @@ function forwardOutput(output: Readable, socket: Socket, merger: OutputMerger): 
 }
 
 /**
- * Sets fang-web-access's `toolActivation` to `eager` in its `web-search.json` unless the user chose one, so every
+ * Sets void-web-access's `toolActivation` to `eager` in its `web-search.json` unless the user chose one, so every
  * chat has the web tools from its first request instead of behind a `web_enable` call some models only make
  * sometimes. A file that is not a JSON object is left alone; the extension reports it itself.
  */
@@ -114,7 +114,7 @@ async function defaultWebToolsToEager(configDir: string): Promise<void> {
 
 /**
  * Sets Pi's `steeringMode` to `all` unless the user chose one, so every steer sent during a turn reaches the model
- * together, as Fang Harness's single steering box shows them. Writes through Pi's locked `SettingsManager`, since another
+ * together, as Void's single steering box shows them. Writes through Pi's locked `SettingsManager`, since another
  * chat's Pi may be saving settings too; Pi itself reports settings it cannot read. A failed write only leaves Pi's
  * one-at-a-time default, which the steering box follows as well.
  */
@@ -126,9 +126,9 @@ async function defaultSteeringToAll(ctx: ModeContext, settings: unknown): Promis
   await current.manager.flush();
 }
 
-/** Error results for rpc; success has no result line, only `fang_exit`. */
+/** Error results for rpc; success has no result line, only `void_exit`. */
 function fail(ctx: ModeContext, refusal: HostError): void {
-  ctx.conn.send({ type: "fang_result", ok: false, error: refusal.message, code: refusal.code, i18n: refusal.i18n });
+  ctx.conn.send({ type: "void_result", ok: false, error: refusal.message, code: refusal.code, i18n: refusal.i18n });
   ctx.conn.finish();
 }
 
@@ -141,29 +141,29 @@ export async function rpc(ctx: ModeContext): Promise<void> {
   const sessionPath = nullableStringParam(ctx.params, "sessionPath");
   const expectedVersion = stringParam(ctx.params, "expectedVersion");
   const packageJson = stringParam(ctx.params, "packageJson");
-  const fangExtensions = fangExtensionFingerprintsParam(ctx.params);
+  const voidExtensions = voidExtensionFingerprintsParam(ctx.params);
   const installed = await installedPiVersion(ctx.env.root);
   if (installed !== expectedVersion) {
     const refusal =
       installed === null
-        ? new HostError("pi_version", `The agent is not installed; Fang Harness needs ${expectedVersion}`, {
+        ? new HostError("pi_version", `The agent is not installed; Void needs ${expectedVersion}`, {
             key: "agent_not_installed_needs",
             args: { expected: expectedVersion },
           })
-        : new HostError("pi_version", `Agent ${installed} is installed; Fang Harness needs ${expectedVersion}`, {
+        : new HostError("pi_version", `Agent ${installed} is installed; Void needs ${expectedVersion}`, {
             key: "agent_version_mismatch",
             args: { installed, expected: expectedVersion },
           });
     fail(ctx, refusal);
     return;
   }
-  // The runtime's packages and Fang Harness's extensions can change while Pi's version stays put; ensure installs both.
+  // The runtime's packages and Void's extensions can change while Pi's version stays put; ensure installs both.
   const installedPackageJson = await readFile(join(ctx.env.root, "pi", "package.json"), "utf8").catch(() => null);
   if (installedPackageJson !== packageJson) {
     fail(ctx, new HostError("pi_version", "The agent's packages are out of date", { key: "agent_packages_outdated" }));
     return;
   }
-  const extensionFiles = await installedFangExtensionFiles(ctx.env.root, fangExtensions);
+  const extensionFiles = await installedVoidExtensionFiles(ctx.env.root, voidExtensions);
   if (extensionFiles === null) {
     fail(ctx, new HostError("pi_version", "The agent's bundled extensions are out of date", { key: "agent_extensions_outdated" }));
     return;
@@ -185,7 +185,7 @@ export async function rpc(ctx: ModeContext): Promise<void> {
 
   const args = [await piEntry(ctx.env.root), "--mode", "rpc"];
   if (sessionPath !== null) args.push("--session", sessionPath);
-  if (fangExtensions.some(({ name }) => name === WEB_ACCESS_EXTENSION)) await defaultWebToolsToEager(ctx.env.configDir);
+  if (voidExtensions.some(({ name }) => name === WEB_ACCESS_EXTENSION)) await defaultWebToolsToEager(ctx.env.configDir);
   const settings = await readGlobalSettings(ctx.env.configDir);
   await defaultSteeringToAll(ctx, settings);
   const userInstalled = userPackages(settings);
@@ -230,7 +230,7 @@ export async function rpc(ctx: ModeContext): Promise<void> {
     reported = true;
     note(`pi exited: code=${code} signal=${signal} socketWritable=${socket.writable}`);
     merger.end();
-    ctx.conn.send({ type: "fang_exit", code, signal, stderr: stderr.text() });
+    ctx.conn.send({ type: "void_exit", code, signal, stderr: stderr.text() });
     ctx.conn.finish();
   };
   // `close` fires only after stdout and the channel ended, so the exit line follows everything Pi sent.
@@ -260,7 +260,7 @@ export async function rpc(ctx: ModeContext): Promise<void> {
   socket.resume();
   forwardOutput(child.stdout, socket, merger);
   socket.on("end", () => {
-    note("Fang Harness ended the connection");
+    note("Void ended the connection");
   });
   socket.on("error", (error) => {
     note(`socket error: ${error.message}`);

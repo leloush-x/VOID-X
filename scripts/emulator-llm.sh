@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Signs Fang Harness on an emulator in to the shared codex-lb provider, so agents can chat with a model while testing.
-# Writes the provider into Pi's config folder in Termux, the same models.json entry Fang Harness's OpenAI-compatible
-# provider screen saves, and makes its model the default: Fang Harness Dev's ($HOME/.fang-dev/pi) by default, or with
-# --release the release build's ($HOME/.fang/pi). adb can't reach Termux's home, so the merge runs in Termux:
-# through RUN_COMMAND, sent as Fang Harness Dev (the debuggable build), for the F-Droid build, or through Fang Harness Dev's
-# helper for the Play build. Either way it runs as Termux, so it reaches the release's folder too; Fang Harness Dev must be
+# Signs ᴠᴏɪᴅ x on an emulator in to the shared codex-lb provider, so agents can chat with a model while testing.
+# Writes the provider into Pi's config folder in Termux, the same models.json entry ᴠᴏɪᴅ x's OpenAI-compatible
+# provider screen saves, and makes its model the default: ᴠᴏɪᴅ x Dev's ($HOME/.void-dev/pi) by default, or with
+# --release the release build's ($HOME/.void/pi). adb can't reach Termux's home, so the merge runs in Termux:
+# through RUN_COMMAND, sent as ᴠᴏɪᴅ x Dev (the debuggable build), for the F-Droid build, or through ᴠᴏɪᴅ x Dev's
+# helper for the Play build. Either way it runs as Termux, so it reaches the release's folder too; ᴠᴏɪᴅ x Dev must be
 # installed and set up even for --release. The key comes from the Mac's Keychain (service $KEYCHAIN_SERVICE) and
 # reaches the emulator through stdin, never a command line; it waits on shared storage only until the merge in Termux
 # reads and deletes it.
@@ -14,10 +14,10 @@ readonly PROVIDER=codex-lb
 readonly MODEL=gpt-6-astra
 readonly TERMUX_BIN=/data/data/com.termux/files/usr/bin
 readonly TIMEOUT_SECONDS=30
-readonly DEV_PACKAGE=io.leloush.fang.debug
+readonly DEV_PACKAGE=void.harness.io.debug
 # The provider to sign in to, and the Keychain service its key sits under.
-readonly BASE_URL=${FANG_LLM_BASE_URL:-https://codex.jeph.io/v1}
-readonly KEYCHAIN_SERVICE=${FANG_LLM_KEYCHAIN_SERVICE:-fang-codex-lb}
+readonly BASE_URL=${VOID_LLM_BASE_URL:-https://codex.jeph.io/v1}
+readonly KEYCHAIN_SERVICE=${VOID_LLM_KEYCHAIN_SERVICE:-void-codex-lb}
 
 # Emulators only: the user's phone is never set up by script.
 if [[ $# -lt 1 || $# -gt 2 || $1 != emulator-* || ($# -eq 2 && $2 != --release) ]]; then
@@ -26,9 +26,9 @@ if [[ $# -lt 1 || $# -gt 2 || $1 != emulator-* || ($# -eq 2 && $2 != --release) 
 fi
 serial=$1
 # The build whose Pi config gets the provider: ~/.<name>/pi in Termux.
-name=fang-dev
-[[ ${2:-} == --release ]] && name=fang
-stage=/sdcard/Download/.fang-llm-$$
+name=void-dev
+[[ ${2:-} == --release ]] && name=void
+stage=/sdcard/Download/.void-llm-$$
 
 CODEX_LB_API_KEY=$(security find-generic-password -s "$KEYCHAIN_SERVICE" -w)
 export CODEX_LB_API_KEY
@@ -77,8 +77,8 @@ printf '%s\n' "$merge" | adb -s "$serial" shell "cat > '$stage/merge.mjs'"
 jq -n --arg id "$PROVIDER" --arg model "$MODEL" --argjson provider "$provider" '{id: $id, model: $model, provider: $provider}' |
 	adb -s "$serial" shell "umask 077 && cat > '$stage/patch.json'"
 
-# The Play build has no RUN_COMMAND: the merge goes through Fang Harness Dev's helper in Termux instead, reached over an
-# adb forward with the pairing key Fang Harness Dev holds, using the helper bundle's own client mode.
+# The Play build has no RUN_COMMAND: the merge goes through ᴠᴏɪᴅ x Dev's helper in Termux instead, reached over an
+# adb forward with the pairing key ᴠᴏɪᴅ x Dev holds, using the helper bundle's own client mode.
 run_through_helper() {
 	local port local_port
 	work=$(mktemp -d)
@@ -86,21 +86,21 @@ run_through_helper() {
 	(cd "$(dirname "$0")/../host" && OUT="$work" node build.ts)
 	(umask 077 && adb -s "$serial" shell run-as "$DEV_PACKAGE" cat no_backup/helper-pairing.json |
 		jq -er '.current // .pending' >"$work/key") || {
-		echo "Fang Harness Dev on $serial holds no helper pairing; is its setup done?" >&2
+		echo "ᴠᴏɪᴅ x Dev on $serial holds no helper pairing; is its setup done?" >&2
 		return 1
 	}
-	# Fang Harness Dev's helper ports; the release's are 47310-47314.
+	# ᴠᴏɪᴅ x Dev's helper ports; the release's are 47310-47314.
 	for port in 47320 47321 47322 47323 47324; do
 		local_port=$(adb -s "$serial" forward tcp:0 "tcp:$port")
-		if node "$work/fang-helper.mjs" client --port "$local_port" --key-file "$work/key" \
-			-- -c "exec $TERMUX_BIN/node \"\$1\" \"\$2\"" fang-llm "$stage/merge.mjs" "$name" </dev/null >/dev/null 2>"$work/error"; then
+		if node "$work/void-helper.mjs" client --port "$local_port" --key-file "$work/key" \
+			-- -c "exec $TERMUX_BIN/node \"\$1\" \"\$2\"" void-llm "$stage/merge.mjs" "$name" </dev/null >/dev/null 2>"$work/error"; then
 			adb -s "$serial" forward --remove "tcp:$local_port"
 			return 0
 		fi
 		adb -s "$serial" forward --remove "tcp:$local_port"
 	done
 	cat "$work/error" >&2
-	echo "No Fang Harness Dev helper on $serial ran the merge; open Termux and retry." >&2
+	echo "No ᴠᴏɪᴅ x Dev helper on $serial ran the merge; open Termux and retry." >&2
 	return 1
 }
 
@@ -111,7 +111,7 @@ if adb -s "$serial" shell dumpsys package com.termux | grep -q 'versionName=goog
 	fi
 else
 	# Android lets an app start Termux's command service only while it is on screen.
-	adb -s "$serial" shell am start -W -n "$DEV_PACKAGE/io.leloush.fang.MainActivity" >/dev/null
+	adb -s "$serial" shell am start -W -n "$DEV_PACKAGE/io.void.harness.MainActivity" >/dev/null
 	adb -s "$serial" shell "run-as $DEV_PACKAGE am start-foreground-service --user 0 \
 		-n com.termux/com.termux.app.RunCommandService -a com.termux.RUN_COMMAND \
 		--es com.termux.RUN_COMMAND_PATH $TERMUX_BIN/node \
@@ -127,5 +127,5 @@ for ((waited = 0; waited < TIMEOUT_SECONDS; waited++)); do
 	sleep 1
 done
 adb -s "$serial" shell "rm -rf '$stage'"
-echo "Termux did not run the merge within ${TIMEOUT_SECONDS}s; is Fang Harness Dev's setup in Termux done?" >&2
+echo "Termux did not run the merge within ${TIMEOUT_SECONDS}s; is ᴠᴏɪᴅ x Dev's setup in Termux done?" >&2
 exit 1

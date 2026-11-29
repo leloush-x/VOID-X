@@ -32,7 +32,7 @@ function file(entryPath: string, content: string): TarEntry {
   return { type: "file", path: entryPath, mode: 0o644, mtime: 0, size: Buffer.byteLength(content), content: Readable.from([Buffer.from(content)]) };
 }
 
-const MANIFEST = JSON.stringify({ format: "fang-config-backup", version: 1, createdAt: "2026-01-01T00:00:00.000Z", piVersion: null });
+const MANIFEST = JSON.stringify({ format: "void-config-backup", version: 1, createdAt: "2026-01-01T00:00:00.000Z", piVersion: null });
 
 describe("configuration backups", () => {
   let dirs: Dirs;
@@ -40,7 +40,7 @@ describe("configuration backups", () => {
 
   beforeEach(async () => {
     dirs = await makeDirs();
-    backups = path.join(dirs.shared, "Download", "fang-harness", "backup");
+    backups = path.join(dirs.shared, "Download", "void-harness", "backup");
     await mkdir(backups, { recursive: true });
     const config = dirs.configDir;
     await mkdir(path.join(config, "extensions/empty"), { recursive: true });
@@ -143,7 +143,7 @@ describe("configuration backups", () => {
   it("restores the configuration as it was backed up, merging the chats back", async () => {
     const backedUp = await snapshot(dirs.configDir);
     const name = await backUp();
-    expect(name).toMatch(/^fang-config-\d{8}T\d{6}Z\.tar\.gz$/);
+    expect(name).toMatch(/^void-config-\d{8}T\d{6}Z\.tar\.gz$/);
 
     // An agent breaks the configuration, while chats and Pi's own files carry on changing.
     await writeFile(path.join(dirs.configDir, "settings.json"), "{ broken");
@@ -156,7 +156,7 @@ describe("configuration backups", () => {
     await writeFile(path.join(dirs.configDir, "pi-debug.log"), "more log");
 
     const result = await runMode("backup_restore", dirs, { name });
-    expect(result).toMatchObject({ type: "fang_result", ok: true, data: { restoredSessions: expect.any(Number) } });
+    expect(result).toMatchObject({ type: "void_result", ok: true, data: { restoredSessions: expect.any(Number) } });
     expect(await snapshot(dirs.configDir)).toEqual({
       ...backedUp,
       "sessions/--home--/a.jsonl": "file 644 session a\n",
@@ -249,13 +249,13 @@ describe("configuration backups", () => {
     expect((await readdir(dirs.base)).toSorted()).toEqual(["config", "home", "prefix", "root", "shared"]);
   });
 
-  it("refuses an archive without Fang Harness's manifest", async () => {
+  it("refuses an archive without Void's manifest", async () => {
     await writeArchive("other.tar.gz", [file("config/settings.json", "{}")]);
     expect(await runMode("backup_restore", dirs, { name: "other.tar.gz" })).toMatchObject({ ok: false, code: "not_backup" });
   });
 
   it("refuses a backup from a newer backup format", async () => {
-    await writeArchive("newer.tar.gz", [file("manifest.json", JSON.stringify({ format: "fang-config-backup", version: 2 }))]);
+    await writeArchive("newer.tar.gz", [file("manifest.json", JSON.stringify({ format: "void-config-backup", version: 2 }))]);
     expect(await runMode("backup_restore", dirs, { name: "newer.tar.gz" })).toMatchObject({ ok: false, code: "backup_version" });
   });
 
@@ -313,7 +313,7 @@ describe("configuration backups", () => {
   });
 
   it("removes a backup a crash left half-written", async () => {
-    await writeFile(path.join(backups, ".fang-config-x.tar.gz.partial-123"), "half");
+    await writeFile(path.join(backups, ".void-config-x.tar.gz.partial-123"), "half");
     const name = await backUp();
     expect(await readdir(backups)).toEqual([name]);
   });
@@ -340,7 +340,7 @@ describe("configuration backups", () => {
     it("waits for Pi to exit before swapping the configuration in", async () => {
       const name = await backUp();
       await writeFile(path.join(dirs.configDir, "settings.json"), "{ broken");
-      const restore = runMode("backup_restore", dirs, { name }, { FANG_PROC_DIR: proc });
+      const restore = runMode("backup_restore", dirs, { name }, { VOID_PROC_DIR: proc });
       await sleep(1000);
       expect(await readFile(path.join(dirs.configDir, "settings.json"), "utf8")).toBe("{ broken");
       await rm(path.join(proc, "4242"), { recursive: true });
@@ -354,11 +354,11 @@ describe("configuration backups", () => {
       await writeFile(path.join(staging, "settings.json"), '{"restored":true}');
       await writeFile(`${staging}.complete`, "");
       // A backup runs beside open chats, so it leaves the swap alone rather than wait for them.
-      const name = await backUp({ FANG_PROC_DIR: proc });
+      const name = await backUp({ VOID_PROC_DIR: proc });
       expect(await readFile(path.join(dirs.configDir, "settings.json"), "utf8")).toBe('{"theme":"dark"}');
       await access(`${staging}.complete`);
       // A restore waits for Pi to exit, then finishes the earlier restore before unpacking its own.
-      const restore = runMode("backup_restore", dirs, { name }, { FANG_PROC_DIR: proc });
+      const restore = runMode("backup_restore", dirs, { name }, { VOID_PROC_DIR: proc });
       await sleep(1000);
       expect(await readFile(path.join(dirs.configDir, "settings.json"), "utf8")).toBe('{"theme":"dark"}');
       await rm(path.join(proc, "4242"), { recursive: true });
@@ -373,13 +373,13 @@ describe("configuration backups", () => {
       await writeFile(path.join(proc, "4343/cmdline"), "bash\0");
       await writeFile(path.join(proc, "4343/environ"), `PI_CODING_AGENT_DIR=${dirs.configDir}\0`);
       const name = await backUp();
-      expect(await runMode("backup_restore", dirs, { name }, { FANG_PROC_DIR: proc })).toMatchObject({ ok: true });
+      expect(await runMode("backup_restore", dirs, { name }, { VOID_PROC_DIR: proc })).toMatchObject({ ok: true });
     });
 
     it("gives up, changing nothing, when Pi does not exit", { timeout: 40_000 }, async () => {
       const name = await backUp();
       await writeFile(path.join(dirs.configDir, "settings.json"), "{ broken");
-      expect(await runMode("backup_restore", dirs, { name }, { FANG_PROC_DIR: proc })).toMatchObject({
+      expect(await runMode("backup_restore", dirs, { name }, { VOID_PROC_DIR: proc })).toMatchObject({
         ok: false,
         code: "pi_running",
         i18n: { key: "pi_running", args: { processes: expect.any(String) } },

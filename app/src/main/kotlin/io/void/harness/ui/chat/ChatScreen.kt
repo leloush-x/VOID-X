@@ -1,0 +1,479 @@
+package io.void.harness.ui.chat
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.void.harness.R
+import io.void.harness.agent.AgentProcess
+import io.void.harness.agent.AgentProcessState
+import io.void.harness.agent.AskAnswered
+import io.void.harness.agent.InboxReason
+import io.void.harness.agent.TimelineState
+import io.void.harness.appGraph
+import io.void.harness.ui.ShellActions
+import io.void.harness.ui.components.HeaderBar
+import io.void.harness.ui.components.IconButton28
+import io.void.harness.ui.components.SnackbarStack
+import io.void.harness.ui.components.SnackbarStackState
+import io.void.harness.ui.files.ExplorerToggle
+import io.void.harness.ui.sidebar.tildePath
+import io.void.harness.ui.subagents.SubagentChatScreen
+import io.void.harness.ui.subagents.rememberChatSubagentFacts
+import io.void.harness.ui.theme.VoidTokens
+import io.void.harness.ui.theme.voidColors
+import io.void.harness.ui.workspace.CloseSplitButton
+import io.void.harness.ui.workspace.PaneControls
+import io.void.harness.ui.workspace.TabCountButton
+import io.void.harness.ui.workspace.rememberWorkspaceTabs
+
+/**
+ * One chat in a pane: header, stream and composer for [process]; a null process shows a starting placeholder. What
+ * the screen keeps of each chat comes from [views]. The header's buttons, and `/resume`, act through [controls]: the
+ * tab menu, the explorer, the sidebar and, in the second pane, closing split screen.
+ */
+@Composable
+internal fun ChatScreen(
+  process: AgentProcess?,
+  actions: ShellActions,
+  views: ChatViews,
+  controls: PaneControls,
+  onOpenSettings: () -> Unit,
+  onOpenProviders: () -> Unit,
+  onOpenOnboarding: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  // Outlive a process swap, so a message about the closed chat (delete failed) still shows.
+  val snackbar = remember { SnackbarStackState() }
+  val scope = rememberCoroutineScope()
+  if (process == null) {
+    PlaceholderChat(controls, modifier)
+    return
+  }
+  // Everything below is per chat. Collecting a chat's flows outside this key would show the previous chat's
+  // timeline for a frame after a switch, until the collector of the new one has run.
+  key(process) {
+    val context = LocalContext.current
+    var sheet by remember { mutableStateOf<ChatSheet?>(null) }
+    val navigator = rememberNavigator(
+      onSheet = { sheet = it },
+      onNewChat = { actions.newChat(controls.pane, process.cwd) },
+      onOpenTabs = controls.onOpenTabs,
+      onOpenSettings = onOpenSettings,
+    )
+    val controller = remember {
+      ChatController(process, views[process], context.applicationContext, scope, snackbar, navigator)
+    }
+    // One collector for the whole chat: the timeline drives the stream, the header, the dialog, the steering box
+    // and the composer, and a second collector (in ChatSheets) used to invalidate the sheet branch on every
+    // streamed token.
+    val timeline by process.screenTimeline.collectAsStateWithLifecycle()
+    DisposableEffect(controller) { onDispose { controller.abandonEdit(context.appGraph.scope) } }
+    LaunchedEffect(controller) { controller.collectEffects() }
+    LaunchedEffect(controller) { controller.steering.collectQueue() }
+    ChatContent(
+      controller = controller,
+      snackbar = snackbar,
+      controls = controls,
+      onOpenChat = { cwd, path -> actions.openChat(controls.pane, cwd, path) },
+      onOpenProviders = onOpenProviders,
+      onOpenOnboarding = onOpenOnboarding,
+      timeline = timeline,
+      onSheet = { sheet = it },
+      modifier = modifier,
+    )
+    ChatSheets(
+      controller,
+      sheet,
+      timeline = timeline,
+      onSheet = { sheet = it },
+      onNewChat = { actions.newChat(controls.pane, it) },
+      onNewTerminal = { context.appGraph.terminals.open(controls.pane, process.cwd) },
+      onArchive = actions::archive,
+    )
+    ChatDialogs(controller, sheet, onSheet = { sheet = it }, onArchive = actions::archive)
+  }
+}
+
+/** A [ChatNavigator] that outlives recompositions and always calls the latest callbacks. */
+@Composable
+private fun rememberNavigator(
+  onSheet: (ChatSheet) -> Unit,
+  onNewChat: () -> Unit,
+  onOpenTabs: () -> Unit,
+  onOpenSettings: () -> Unit,
+): ChatNavigator {
+  val latestSheet by rememberUpdatedState(onSheet)
+  val latestNewChat by rememberUpdatedState(onNewChat)
+  val latestTabs by rememberUpdatedState(onOpenTabs)
+  val latestSettings by rememberUpdatedState(onOpenSettings)
+  return remember {
+    object : ChatNavigator {
+      override fun openSheet(sheet: ChatSheet) = latestSheet(sheet)
+
+      override fun newChat() = latestNewChat()
+
+      override fun openTabs() = latestTabs()
+
+      override fun openSettings() = latestSettings()
+    }
+  }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ChatContent(
+  controller: ChatController,
+  snackbar: SnackbarStackState,
+  controls: PaneControls,
+  onOpenChat: (cwd: String, sessionPath: String) -> Unit,
+  onOpenProviders: () -> Unit,
+  onOpenOnboarding: () -> Unit,
+  timeline: TimelineState,
+  onSheet: (ChatSheet) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val process = controller.process
+  val working by process.working.collectAsStateWithLifecycle()
+  val facts = rememberChatSubagentFacts(process, timeline, working)
+  // Keep the id, not a snapshot: a live run's detail updates while its chat is open and closes when the run leaves.
+  var selectedId by remember { mutableStateOf<String?>(null) }
+  val openFact = selectedId?.let { id -> facts.firstOrNull { it.toolCallId == id } }
+  LaunchedEffect(selectedId, facts) { if (selectedId != null && openFact == null) selectedId = null }
+  val answered by process.ask.answered.collectAsStateWithLifecycle()
+  val inbox = LocalContext.current.appGraph.chatInbox
+  val entries by inbox.entries.collectAsStateWithLifecycle()
+  val notice = entries.firstOrNull { it.reason == InboxReason.Waiting }?.let { entry ->
+    ChatNotice(entry.title ?: stringResource(R.string.chat_new_chat)) {
+      inbox.remove(entry.location.sessionPath)
+      onOpenChat(entry.location.cwd, entry.location.sessionPath)
+    }
+  }
+  val keyboard = LocalSoftwareKeyboardController.current
+  val focus = LocalFocusManager.current
+  val dismissKeyboard = remember(keyboard, focus) {
+    {
+      keyboard?.hide()
+      focus.clearFocus()
+    }
+  }
+  // The keyboard and a dialog both take the room the steering box and widget panels would use, so then the steering
+  // box keeps to one line and a panel to a few.
+  // The ask panel is now a compact inline strip and the answered state a single line, so neither squeezes the screen.
+  val tight = WindowInsets.isImeVisible || timeline.pendingUi != null
+  val bodyState =
+    ChatMainState(working, tight, answered, facts, notice, onOpenChat, { selectedId = it }, dismissKeyboard)
+  Box(modifier = modifier.fillMaxSize()) {
+    ChatMainBody(controller, snackbar, controls, timeline, bodyState, onOpenProviders, onOpenOnboarding, onSheet)
+    openFact?.let { SubagentChatScreen(process, it, { selectedId = null }, controller::show) }
+  }
+}
+
+/** The stream, with the snackbars and the slash menu over its bottom. */
+@Composable
+internal fun StreamArea(
+  controller: ChatController,
+  timeline: TimelineState,
+  snackbar: SnackbarStackState,
+  onOpenProviders: () -> Unit,
+  onOpenOnboarding: () -> Unit,
+  onSheet: (ChatSheet) -> Unit,
+  dismissKeyboard: () -> Unit,
+) {
+  val process = controller.process
+  val processState by process.state.collectAsStateWithLifecycle()
+  val backgroundTasks by process.backgroundTasks.collectAsStateWithLifecycle()
+  val copyText = rememberCopyText()
+  Box(modifier = Modifier.fillMaxSize().onUnhandledTap(dismissKeyboard)) {
+    ChatStream(
+      timeline = timeline,
+      processState = processState,
+      view = controller.view,
+      onOpenTool = { onSheet(ChatSheet.Tool(it)) },
+      onOpenProviders = onOpenProviders,
+      onOpenOnboarding = onOpenOnboarding,
+      onRestart = process::restart,
+      onUserMessageAction = { item, action ->
+        when (action) {
+          UserMessageAction.Edit -> controller.messageActions.edit(item)
+          UserMessageAction.Delete -> controller.messageActions.requestDelete(item)
+          UserMessageAction.Resend -> controller.messageActions.resend(item)
+          UserMessageAction.Copy -> copyText(item.text)
+          UserMessageAction.Quote -> appendQuote(controller, item.text)
+        }
+      },
+      backgroundTasks = backgroundTasks,
+    )
+    SnackbarStack(snackbar, Modifier.align(Alignment.BottomCenter).padding(VoidTokens.Spacing.s16))
+    SlashMenuHost(controller, ready = processState == AgentProcessState.Ready, Modifier.align(Alignment.BottomCenter))
+    val pendingDelete = controller.messageActions.pendingDelete
+    if (pendingDelete != null) {
+      AlertDialog(
+        onDismissRequest = { controller.messageActions.cancelDelete() },
+        title = { Text(stringResource(R.string.chat_delete_message)) },
+        text = { Text(stringResource(R.string.chat_delete_message_confirm)) },
+        confirmButton = {
+          TextButton(onClick = { controller.messageActions.confirmDelete() }) {
+            Text(stringResource(R.string.chat_delete_message_confirm_yes))
+          }
+        },
+        dismissButton = {
+          TextButton(onClick = { controller.messageActions.cancelDelete() }) {
+            Text(stringResource(R.string.chat_delete_message_confirm_no))
+          }
+        },
+      )
+    }
+  }
+}
+
+/** The first extension dialog Pi waits on, the active `ask` card, or its answered summary, above the composer. */
+@Composable
+internal fun PendingDialogCard(controller: ChatController, timeline: TimelineState, answered: AskAnswered?) {
+  val request = timeline.pendingUi
+  if (request != null) {
+    ExtensionUiCard(
+      request = request,
+      number = timeline.pendingUiNumber,
+      count = timeline.pendingUiCount,
+      onAnswer = { controller.respondUi(request.id, it) },
+      modifier = Modifier.padding(bottom = VoidTokens.Spacing.s8),
+    )
+    return
+  }
+  if (answered != null) {
+    AskAnsweredSummary(record = answered, onDismiss = { controller.process.ask.dismissAnswered() })
+  }
+}
+
+/** The slash menu while the draft starts with `/`, 12dp above the composer and as wide as it. */
+@Composable
+private fun SlashMenuHost(controller: ChatController, ready: Boolean, modifier: Modifier) {
+  val query = controller.slash.query
+  val keyboard = LocalSoftwareKeyboardController.current
+  val focus = LocalFocusManager.current
+  // Pi's commands are read each time the menu opens, and again once a starting Pi is ready.
+  LaunchedEffect(query != null, ready) { if (query != null && ready) controller.slash.refresh() }
+  if (query == null) return
+  SlashCommandMenu(
+    menu = controller.slash,
+    query = query,
+    onRan = {
+      keyboard?.hide()
+      focus.clearFocus()
+    },
+    modifier = modifier
+      .padding(start = VoidTokens.Spacing.s16, end = VoidTokens.Spacing.s16, bottom = VoidTokens.Spacing.s12)
+      .widthIn(max = VoidTokens.contentMaxWidth)
+      .fillMaxWidth(),
+  )
+}
+
+/**
+ * Session name (or the first message) over the project path, with `~` for the app home, or over the statuses
+ * extensions set while there are any; the tab button with the number of tabs in the workspace sits before the actions
+ * button, and the file explorer's toggle ends the row, before the second pane's button that closes split screen.
+ */
+@Composable
+internal fun ChatHeader(
+  process: AgentProcess,
+  controls: PaneControls,
+  onActions: () -> Unit,
+  onCatchUp: (() -> Unit)?,
+  modifier: Modifier,
+) {
+  val graph = LocalContext.current.appGraph
+  val sessionName by process.sessionName.collectAsStateWithLifecycle()
+  val extensionTitle by process.extensionTitle.collectAsStateWithLifecycle()
+  val sessionFile by process.sessionFile.collectAsStateWithLifecycle()
+  val sessions by graph.sessionRepository.sessions.collectAsStateWithLifecycle()
+  val hello by graph.hostClient.lastHello.collectAsStateWithLifecycle()
+  val tabs = rememberWorkspaceTabs(controls.pane, process.cwd)
+  val firstMessage =
+    remember(sessions, sessionFile) {
+      sessions.firstOrNull { it.path == sessionFile }?.firstMessage?.takeIf { it.isNotBlank() }
+    }
+  val statuses by process.extensionStatuses.collectAsStateWithLifecycle()
+  val colors = voidColors
+  val status = remember(statuses, colors) { extensionStatusLine(statuses, colors) }
+  HeaderBar(
+    title = extensionTitle ?: sessionName ?: firstMessage ?: stringResource(R.string.chat_new_chat),
+    subtitle = hello?.home?.let { tildePath(process.cwd, it) } ?: process.cwd,
+    status = status,
+    modifier = modifier,
+    leading = { MenuButton(controls.onToggleSidebar) },
+    trailing = {
+      TabCountButton(count = tabs.count, onClick = controls.onOpenTabs)
+      if (onCatchUp != null) {
+        IconButton28(
+          icon = R.drawable.ic_lucide_list_checks,
+          contentDescription = stringResource(R.string.wiring_catch_up),
+          onClick = onCatchUp,
+        )
+      }
+      IconButton28(
+        icon = R.drawable.ic_lucide_ellipsis,
+        contentDescription = stringResource(R.string.chat_actions),
+        onClick = onActions,
+      )
+      ExplorerToggle(controls.onToggleExplorer)
+      CloseSplitButton(controls)
+    },
+  )
+}
+
+@Composable
+internal fun MenuButton(onToggleSidebar: () -> Unit) {
+  IconButton28(
+    icon = R.drawable.ic_lucide_menu,
+    contentDescription = stringResource(R.string.chat_toggle_sidebar),
+    onClick = onToggleSidebar,
+  )
+}
+
+/** Shown while the shell has no process for the pane yet. */
+@Composable
+private fun PlaceholderChat(controls: PaneControls, modifier: Modifier) {
+  Column(modifier = modifier.fillMaxSize().background(voidColors.surface0)) {
+    HeaderBar(
+      title = stringResource(R.string.chat_new_chat),
+      leading = { MenuButton(controls.onToggleSidebar) },
+      trailing = { CloseSplitButton(controls) },
+    )
+    Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+      StatusBanner(AgentProcessState.Starting, onRetry = {}, onOpenOnboarding = {})
+    }
+  }
+}
+
+@Composable
+private fun ChatSheets(
+  controller: ChatController,
+  sheet: ChatSheet?,
+  timeline: TimelineState,
+  onSheet: (ChatSheet?) -> Unit,
+  onNewChat: (cwd: String) -> Unit,
+  onNewTerminal: () -> Unit,
+  onArchive: (AgentProcess) -> Unit,
+) {
+  val process = controller.process
+  // Reloading or archiving ends Pi, and with it a run or background tasks.
+  val holdsPi by process.holdsPi.collectAsStateWithLifecycle()
+  val sessionFile by process.sessionFile.collectAsStateWithLifecycle()
+  val sessionName by process.sessionName.collectAsStateWithLifecycle()
+  val copy = rememberCopyText()
+  val dismiss = { onSheet(null) }
+  when (sheet) {
+    ChatSheet.Actions -> ChatActionsSheet(
+      actions = ChatActions(
+        onNewChat = { onNewChat(process.cwd) },
+        onNewTerminal = onNewTerminal,
+        onRename = { onSheet(ChatSheet.Rename) },
+        onReload = { if (holdsPi) onSheet(ChatSheet.ConfirmReload) else controller.reload() },
+        onCopyPath = sessionFile?.let { path -> { copy(path) } },
+        onArchive = sessionFile?.let {
+          { if (holdsPi) onSheet(ChatSheet.ConfirmArchive) else onArchive(process) }
+        },
+      ),
+      onDismiss = dismiss,
+    )
+
+    is ChatSheet.Model -> ModelSheet(controller, timeline.model, sheet.query, onDismiss = dismiss)
+
+    ChatSheet.Thinking -> ThinkingSheet(controller, timeline.model, timeline.thinkingLevel, onDismiss = dismiss)
+
+    is ChatSheet.Tool -> {
+      val item = timeline.items.firstOrNull { it.key == sheet.key }
+      if (item != null) ToolCallSheet(item, process.timeline::streamingArguments, onDismiss = dismiss)
+    }
+
+    is ChatSheet.SessionInfo -> SessionInfoSheet(sheet.stats, sessionName, controller.home, onDismiss = dismiss)
+
+    is ChatSheet.Fork -> ForkSheet(sheet.messages, onDismiss = dismiss) { controller.builtins.fork(it) }
+
+    is ChatSheet.Widget -> {
+      val widgets by process.extensionWidgets.collectAsStateWithLifecycle()
+      val widget = widgets[sheet.key]
+      if (widget != null) WidgetSheet(KeyedWidget(sheet.key, widget), controller.view.widgetTabs, onDismiss = dismiss)
+    }
+
+    else -> Unit
+  }
+}
+
+@Composable
+private fun ChatDialogs(
+  controller: ChatController,
+  sheet: ChatSheet?,
+  onSheet: (ChatSheet?) -> Unit,
+  onArchive: (AgentProcess) -> Unit,
+) {
+  val process = controller.process
+  val sessionName by process.sessionName.collectAsStateWithLifecycle()
+  val dismiss = { onSheet(null) }
+  when (sheet) {
+    ChatSheet.Rename -> TextInputDialog(
+      title = stringResource(R.string.chat_rename_title),
+      initial = sessionName.orEmpty(),
+      placeholder = stringResource(R.string.chat_rename_hint),
+      confirmLabel = stringResource(R.string.chat_save),
+      multiline = false,
+      onConfirm = {
+        dismiss()
+        controller.rename(it)
+      },
+      onDismiss = dismiss,
+    )
+
+    ChatSheet.ConfirmReload -> ConfirmDialog(
+      title = stringResource(R.string.chat_reload_confirm_title),
+      text = stringResource(R.string.chat_reload_confirm_text),
+      confirmLabel = stringResource(R.string.chat_reload_confirm),
+      onConfirm = {
+        dismiss()
+        controller.reload()
+      },
+      onDismiss = dismiss,
+    )
+
+    ChatSheet.ConfirmArchive -> ConfirmDialog(
+      title = stringResource(R.string.archive_stop_title),
+      text = stringResource(R.string.archive_stop_text),
+      confirmLabel = stringResource(R.string.archive_stop_confirm),
+      onConfirm = {
+        dismiss()
+        onArchive(process)
+      },
+      onDismiss = dismiss,
+      destructive = true,
+    )
+
+    else -> Unit
+  }
+}

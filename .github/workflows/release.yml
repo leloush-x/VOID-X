@@ -97,8 +97,8 @@ jobs:
       - name: Verify APK version
         run: |
           mkdir dist
-          cp app/build/outputs/apk/release/app-release-unsigned.apk dist/fang-unsigned.apk
-          badging=$("$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/aapt2" dump badging dist/fang-unsigned.apk)
+          cp app/build/outputs/apk/release/app-release-unsigned.apk dist/void-unsigned.apk
+          badging=$("$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/aapt2" dump badging dist/void-unsigned.apk)
           if ! grep -q "versionCode='$VERSION_CODE' versionName='$VERSION_NAME'" <<< "$badging"; then
             echo "The APK doesn't carry version $VERSION_NAME ($VERSION_CODE)" >&2
             exit 1
@@ -109,7 +109,7 @@ jobs:
           # The name says what the file is: an unsigned APK cannot be installed, and one saved under the name of
           # the release is a file a phone will refuse with "the package appears to be invalid".
           name: unsigned-apk-NOT-INSTALLABLE
-          path: dist/fang-unsigned.apk
+          path: dist/void-unsigned.apk
           if-no-files-found: error
           retention-days: 7
 
@@ -168,7 +168,7 @@ jobs:
           # a release without a key fails instead of publishing something the
           # device will refuse.
           BUILD_TOOLS="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION" \
-            scripts/sign-release-apk.sh unsigned/fang-unsigned.apk "dist/fang-v$VERSION_NAME.apk"
+            scripts/sign-release-apk.sh unsigned/void-unsigned.apk "dist/void-v$VERSION_NAME.apk"
 
       # The signed APK is the one that reaches a phone, so it is the one that has to be checked. The build job checks
       # the unsigned one, which is a different file: a signing step that dropped a scheme, broke the alignment or
@@ -178,7 +178,7 @@ jobs:
           VERSION_NAME: ${{ needs.build.outputs.version-name }}
           VERSION_CODE: ${{ needs.build.outputs.version-code }}
         run: |
-          apk="dist/fang-v$VERSION_NAME.apk"
+          apk="dist/void-v$VERSION_NAME.apk"
           build_tools="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION"
           badging=$("$build_tools/aapt2" dump badging "$apk")
           if ! grep -q "versionCode='$VERSION_CODE' versionName='$VERSION_NAME'" <<< "$badging"; then
@@ -196,14 +196,14 @@ jobs:
           # apksigner keeps the alignment it was given, and a device with 16 KB memory pages needs it.
           "$build_tools/zipalign" -c -P 16 -v 4 "$apk"
           # The runtime the app needs travels in the APK; without it the app installs and then cannot start the agent.
-          for path in assets/fang-host.mjs lib/arm64-v8a/libproot.so lib/x86_64/libproot.so; do
+          for path in assets/void-host.mjs lib/arm64-v8a/libproot.so lib/x86_64/libproot.so; do
             unzip -l "$apk" | grep -q " $path$" || { echo "missing $path"; exit 1; }
           done
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: signed-apk
-          path: dist/fang-v*.apk
+          path: dist/void-v*.apk
           if-no-files-found: error
           retention-days: 7
 
@@ -254,7 +254,7 @@ jobs:
             echo "**If the phone refuses the file** with \"the package appears to be invalid\" or \"signature"
             echo "verification failed\", the file or the installed app is the problem, not this release:"
             echo
-            echo "- The app on the phone has to be signed with the same certificate. If an older Fang Harness was"
+            echo "- The app on the phone has to be signed with the same certificate. If an older ᴠᴏɪᴅ x was"
             echo "  installed from another build or another key, Android refuses the update: uninstall it first,"
             echo "  then install this file. Uninstalling removes that app's local data."
             echo "- The file has to be the one above, byte for byte. A copy whose size or hash differs was cut short"
@@ -284,7 +284,7 @@ jobs:
           # published is lost. The step tries again before it gives up.
           for attempt in 1 2 3 4; do
             if gh release create "v$VERSION_NAME" dist/*.apk \
-              --title "Fang Harness $VERSION_NAME" \
+              --title "ᴠᴏɪᴅ x $VERSION_NAME" \
               --target "$GITHUB_SHA" \
               --notes-file dist/notes.md \
               --latest; then

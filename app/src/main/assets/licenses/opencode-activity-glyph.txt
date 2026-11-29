@@ -1,4 +1,4 @@
-OpenCode Android (github.com/anomalyco/opencode-android), small AgentActivity glyph, license not supplied with the repository; Fang Harness adapts its AGSL shader and visual design for the working/subagent glyphs.
+OpenCode Android (github.com/anomalyco/opencode-android), small AgentActivity glyph, license not supplied with the repository; Void adapts its AGSL shader and visual design for the working/subagent glyphs.
 
 Source: github.com/anomalyco/opencode-android,
 feature/session/src/main/kotlin/ai/opencode/feature/session/agentactivity/
@@ -11,5 +11,5 @@ Files adapted:
   simulation (10 AgentActivity states and their designs), with the upstream constants.
 
 License status: the repository contains no LICENSE file and no per-file license notice, so the
-copyright holder and terms are unknown. This adaptation is included in Fang Harness on the user's
+copyright holder and terms are unknown. This adaptation is included in Void on the user's
 explicit instruction; confirm the upstream license before any wider redistribution.

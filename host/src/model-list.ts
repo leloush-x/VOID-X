@@ -16,7 +16,7 @@ const HTML_BODY = /^\s*<(!doctype|html|head|body)/i;
  * the server's order. Later pages are followed when the server supplies a next URL or cursor, so an endpoint that
  * paginates doesn't silently lose models. `baseUrl` names the server in messages. Failures carry a code per cause
  * (`network`, `timeout`, `unauthorized`, `not_found`, `rate_limited`, `server_error`, `http_error`,
- * `bad_response`) and a message with what the server said, for Fang to explain.
+ * `bad_response`) and a message with what the server said, for Void to explain.
  */
 export async function fetchModelList(
   ctx: ModeContext,

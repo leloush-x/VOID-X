@@ -7,7 +7,7 @@ import type { JsonObject } from "../framing.js";
 import { type InstallLock, withInstallLock } from "../install-lock.js";
 import type { ModeContext } from "../mode.js";
 import { stringParam } from "../params.js";
-import { installFangExtensions, fangExtensionsParam } from "../fang-extensions.js";
+import { installVoidExtensions, voidExtensionsParam } from "../void-extensions.js";
 
 /** Longest progress line forwarded; npm never needs more, and the app shows only a few lines. */
 const MAX_PROGRESS_LINE = 4096;
@@ -43,7 +43,7 @@ export async function npmCi(ctx: ModeContext, cwd: string, lock: InstallLock): P
   let offline = false;
   const send = (line: string): void => {
     offline ||= isNpmNetworkError(line);
-    ctx.conn.send({ type: "fang_progress", line });
+    ctx.conn.send({ type: "void_progress", line });
   };
   // npm at --loglevel=error stays quiet until it's done; this line tells the app it's installing, not just checking.
   send("npm ci");
@@ -87,13 +87,13 @@ export async function npmCi(ctx: ModeContext, cwd: string, lock: InstallLock): P
 
 /**
  * Installs the pinned runtime unless it's already installed in full, or always when `reinstall` is true, then
- * Fang's extensions.
+ * Void's extensions.
  */
 export async function ensure(ctx: ModeContext): Promise<JsonObject> {
   const packageJson = stringParam(ctx.params, "packageJson");
   const packageLock = stringParam(ctx.params, "packageLock");
   const expectedVersion = stringParam(ctx.params, "expectedVersion");
-  const fangExtensions = fangExtensionsParam(ctx.params);
+  const voidExtensions = voidExtensionsParam(ctx.params);
   const piDir = join(ctx.env.root, "pi");
   await mkdir(piDir, { recursive: true });
   await mkdir(ctx.env.configDir, { recursive: true });
@@ -120,7 +120,7 @@ export async function ensure(ctx: ModeContext): Promise<JsonObject> {
     await npmCi(ctx, piDir, lock);
     await rm(marker, { force: true });
   });
-  await installFangExtensions(ctx.env.root, fangExtensions);
+  await installVoidExtensions(ctx.env.root, voidExtensions);
 
   return { piVersion: await installedPiVersion(ctx.env.root) };
 }

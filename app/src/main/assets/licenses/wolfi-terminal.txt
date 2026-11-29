@@ -1,6 +1,6 @@
 Wolfi Terminal (https://github.com/leloush-x/wolfi-terminal), MIT License.
 
-Fang Harness's native Wolfi rootfs extractor (RootfsExtractor.kt) is adapted from Wolfi Terminal.
+Void's native Wolfi rootfs extractor (RootfsExtractor.kt) is adapted from Wolfi Terminal.
 
 Copyright (c) 2024 Rohit Kushvaha
 

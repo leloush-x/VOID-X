@@ -50,8 +50,8 @@
         <item quantity="one">%1$d tab</item>
         <item quantity="other">%1$d tabs</item>
     </plurals>
-  <string name="shell_host_status">Fang · Pi %1$s</string>
-  <string name="shell_host_status_unknown">Fang</string>
+  <string name="shell_host_status">ᴠᴏɪᴅ · Pi %1$s</string>
+  <string name="shell_host_status_unknown">ᴠᴏɪᴅ</string>
   <string name="shell_termux_attention">Termux needs attention</string>
   <string name="shell_termux_open">Termux isn\'t running · Open</string>
   <string name="shell_tabs_label">Tabs</string>

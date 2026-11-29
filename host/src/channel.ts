@@ -1,17 +1,17 @@
 /**
- * Fang's channel between the Pi extensions it bundles and the app. The host starts Pi with one more socket, on
+ * Void's channel between the Pi extensions it bundles and the app. The host starts Pi with one more socket, on
  * fd [CHANNEL_FD], that carries JSONL both ways: `{"topic":…,"data":…}` per line. Lines from Pi reach the app as
- * `{"type":"fang_channel","topic":…,"data":…}`, merged into Pi's RPC output only between two of Pi's lines; lines the
- * app sends Pi with that type go to the socket instead of Pi's stdin. Private to Fang: the app and the extensions
+ * `{"type":"void_channel","topic":…,"data":…}`, merged into Pi's RPC output only between two of Pi's lines; lines the
+ * app sends Pi with that type go to the socket instead of Pi's stdin. Private to Void: the app and the extensions
  * ship together, so topics need no versioning.
  */
 import { isObject, LineSplitter, LineTooLong, MAX_LINE } from "./framing.js";
 
 export const CHANNEL_FD = 3;
-export const CHANNEL_TYPE = "fang_channel";
+export const CHANNEL_TYPE = "void_channel";
 
-/** The topic of the host's first line on the socket, which tells an extension the far end is Fang's host. */
-export const HELLO_TOPIC = "fang";
+/** The topic of the host's first line on the socket, which tells an extension the far end is Void's host. */
+export const HELLO_TOPIC = "void";
 
 /** The app's messages to the extensions are small state: requests, never transcripts or images. */
 export const MAX_CHANNEL_LINE = 1024 * 1024;

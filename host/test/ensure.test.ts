@@ -16,14 +16,14 @@ describe("npm network errors", () => {
   });
 });
 
-const PACKAGE_LOCK = JSON.stringify({ name: "fang-pi-runtime", lockfileVersion: 3 });
+const PACKAGE_LOCK = JSON.stringify({ name: "void-pi-runtime", lockfileVersion: 3 });
 
 describe("ensure mode", () => {
   let dirs: Dirs;
 
   /** Runs ensure against the matching install from `beforeEach`, so it skips npm. */
-  function ensure(fangExtensions: unknown[] = []): Promise<unknown> {
-    return runMode("ensure", dirs, { packageJson: PACKAGE_JSON, packageLock: PACKAGE_LOCK, expectedVersion: PI_VERSION, fangExtensions });
+  function ensure(voidExtensions: unknown[] = []): Promise<unknown> {
+    return runMode("ensure", dirs, { packageJson: PACKAGE_JSON, packageLock: PACKAGE_LOCK, expectedVersion: PI_VERSION, voidExtensions });
   }
 
   beforeEach(async () => {
@@ -54,21 +54,21 @@ describe("ensure mode", () => {
 
   it("installs an extension that uses runtime packages inside the runtime, and any other outside it", async () => {
     const result = await ensure([
-      { name: "fang-todo", source: "todo\n", usesRuntimePackages: false },
-      { name: "fang-web-access", source: "web\n", usesRuntimePackages: true },
+      { name: "void-todo", source: "todo\n", usesRuntimePackages: false },
+      { name: "void-web-access", source: "web\n", usesRuntimePackages: true },
     ]);
 
     expect(result).toMatchObject({ ok: true });
-    expect(await readFile(path.join(dirs.root, "extensions/fang-todo/index.js"), "utf8")).toBe("todo\n");
-    expect(await readFile(path.join(dirs.root, "pi/extensions/fang-web-access/index.js"), "utf8")).toBe("web\n");
+    expect(await readFile(path.join(dirs.root, "extensions/void-todo/index.js"), "utf8")).toBe("todo\n");
+    expect(await readFile(path.join(dirs.root, "pi/extensions/void-web-access/index.js"), "utf8")).toBe("web\n");
   });
 
-  it("replaces an extension an older Fang Harness installed", async () => {
-    const file = path.join(dirs.root, "extensions/fang-todo/index.js");
+  it("replaces an extension an older Void installed", async () => {
+    const file = path.join(dirs.root, "extensions/void-todo/index.js");
     await mkdir(path.dirname(file), { recursive: true });
     await writeFile(file, "old\n");
 
-    await ensure([{ name: "fang-todo", source: "new\n", usesRuntimePackages: false }]);
+    await ensure([{ name: "void-todo", source: "new\n", usesRuntimePackages: false }]);
 
     expect(await readFile(file, "utf8")).toBe("new\n");
   });

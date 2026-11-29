@@ -25,14 +25,14 @@ function chunks(data: Buffer, seed: number): Buffer[] {
 }
 
 const channelLine = (message: ChannelMessage): string =>
-  `{"type":"fang_channel","topic":"${message.topic}","data":${JSON.stringify(message.data)}}\n`;
+  `{"type":"void_channel","topic":"${message.topic}","data":${JSON.stringify(message.data)}}\n`;
 
 describe("AppInputRouter", () => {
   const piLines = [
     `{"id":"1","type":"prompt","message":"hi"}\n`,
-    `{"type":"fang_request"}\n`,
+    `{"type":"void_request"}\n`,
     "\n",
-    `{"type":"fang_chan"}\n`,
+    `{"type":"void_chan"}\n`,
     `{"id":"2","type":"prompt","message":"${"x".repeat(200)}"}\n`,
   ];
   const stop: ChannelMessage = { topic: "background", data: { action: "stop" } };
@@ -71,10 +71,10 @@ describe("AppInputRouter", () => {
   it("gives Pi the held back start of a line when the input ends", () => {
     const toPi: Buffer[] = [];
     const router = new AppInputRouter((data) => toPi.push(Buffer.from(data)), () => {}, () => {});
-    router.push(Buffer.from(`{"type":"fan`));
+    router.push(Buffer.from(`{"type":"voi`));
     expect(toPi).toEqual([]);
     router.end();
-    expect(Buffer.concat(toPi).toString()).toBe(`{"type":"fan`);
+    expect(Buffer.concat(toPi).toString()).toBe(`{"type":"voi`);
   });
 
   it("drops a channel line that is too long or not a message, and goes on with the next lines", () => {
@@ -86,9 +86,9 @@ describe("AppInputRouter", () => {
       (message) => received.push(message),
       (reason) => dropped.push(reason),
     );
-    router.push(Buffer.from(`{"type":"fang_channel","topic":"t","data":"${"z".repeat(MAX_CHANNEL_LINE)}"}\n`));
-    router.push(Buffer.from(`{"type":"fang_channel","topic":"Bad Topic"}\n`));
-    router.push(Buffer.from(`{"type":"fang_channel",broken\n`));
+    router.push(Buffer.from(`{"type":"void_channel","topic":"t","data":"${"z".repeat(MAX_CHANNEL_LINE)}"}\n`));
+    router.push(Buffer.from(`{"type":"void_channel","topic":"Bad Topic"}\n`));
+    router.push(Buffer.from(`{"type":"void_channel",broken\n`));
     router.push(Buffer.from(`${channelLine({ topic: "t", data: 1 })}{"id":"3"}\n`));
 
     expect(dropped).toEqual([`Line exceeds ${MAX_CHANNEL_LINE} bytes`, "not a channel message", "not a channel message"]);
@@ -114,12 +114,12 @@ describe("OutputMerger", () => {
       merger.end();
 
       const lines = written.join("").split("\n").slice(0, -1);
-      const piLines = lines.filter((line) => !line.startsWith(`{"type":"fang_channel"`));
-      const channel = lines.filter((line) => line.startsWith(`{"type":"fang_channel"`));
+      const piLines = lines.filter((line) => !line.startsWith(`{"type":"void_channel"`));
+      const channel = lines.filter((line) => line.startsWith(`{"type":"void_channel"`));
       expect(`${piLines.join("\n")}\n`).toBe(piOutput.toString());
       expect(channel.map((line): unknown => JSON.parse(line))).toEqual(
         pieces.flatMap((_, index) =>
-          index % 3 === 0 ? [{ type: "fang_channel", topic: "background", data: { active: index } }] : [],
+          index % 3 === 0 ? [{ type: "void_channel", topic: "background", data: { active: index } }] : [],
         ),
       );
     });
@@ -156,7 +156,7 @@ describe("ChannelReader", () => {
       (message) => received.push(message),
       (reason) => dropped.push(reason),
     );
-    reader.push(Buffer.from(`{"topic":"a","data":{"x":1}}\n{"type":"fang_exit","topic":"a"}\n`));
+    reader.push(Buffer.from(`{"topic":"a","data":{"x":1}}\n{"type":"void_exit","topic":"a"}\n`));
     reader.push(Buffer.from(`{"topic":"b","data":"${"q".repeat(MAX_SOCKET_LINE)}"}\n`));
     reader.push(Buffer.from(`{"topic":"c"}\n`));
 

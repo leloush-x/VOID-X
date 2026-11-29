@@ -26,7 +26,7 @@ import { stringParam } from "../params.js";
 import { runningPi, waitForPiExit } from "../pi-processes.js";
 import { readTar, tarStream, TarError, type TarEntry } from "../tar.js";
 
-const FORMAT = "fang-config-backup";
+const FORMAT = "void-config-backup";
 const VERSION = 1;
 const MANIFEST = "manifest.json";
 const MAX_MANIFEST = 64 * 1024;
@@ -55,9 +55,9 @@ interface Manifest {
 }
 
 /** Backups live in shared storage, next to the other downloads, when the app has storage access; private otherwise. */
-const SHARED_SUBDIR = join("Download", "fang-harness", "backup");
+const SHARED_SUBDIR = join("Download", "void-harness", "backup");
 
-/** The folder the backups live in: `<shared>/Download/fang-harness/backup` when access is granted, else the private one. */
+/** The folder the backups live in: `<shared>/Download/void-harness/backup` when access is granted, else the private one. */
 async function resolveBackupsDir(env: HostEnv): Promise<string> {
   const shared = await grantedSharedStorage(env);
   if (shared === null) return backupsDir(env);
@@ -114,13 +114,13 @@ function progress(ctx: ModeContext, verb: string, key: string): (count: number) 
     if (Date.now() - last < PROGRESS_INTERVAL_MS) return;
     last = Date.now();
     const line = `${verb} ${count} ${count === 1 ? "item" : "items"}`;
-    ctx.conn.send({ type: "fang_progress", line, lineI18n: { key, args: { count } } });
+    ctx.conn.send({ type: "void_progress", line, lineI18n: { key, args: { count } } });
   };
 }
 
-/** The failure of a file whose manifest doesn't make it a Fang backup. */
+/** The failure of a file whose manifest doesn't make it a Void backup. */
 function notBackup(): HostError {
-  return new HostError("not_backup", "This file is not a Fang configuration backup", { key: "backup_not_fang" });
+  return new HostError("not_backup", "This file is not a Void configuration backup", { key: "backup_not_void" });
 }
 
 /** Reads the first `size` bytes of an open file, then closes it. */
@@ -211,12 +211,12 @@ async function* configEntries(entries: ListedEntry[], counted: (count: number) =
   }
 }
 
-/** A fresh name, `fang-config-20261015T143000Z.tar.gz`, with a counter when one already has that second. */
+/** A fresh name, `void-config-20261015T143000Z.tar.gz`, with a counter when one already has that second. */
 async function newBackupName(dir: string): Promise<string> {
   const stamp = new Date().toISOString().replaceAll(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
   const taken = new Set(await readdir(dir));
   for (let counter = 1; ; counter++) {
-    const name = counter === 1 ? `fang-config-${stamp}.tar.gz` : `fang-config-${stamp}-${counter}.tar.gz`;
+    const name = counter === 1 ? `void-config-${stamp}.tar.gz` : `void-config-${stamp}-${counter}.tar.gz`;
     if (!taken.has(name)) return name;
   }
 }
@@ -250,8 +250,8 @@ async function parseManifest(entry: TarEntry): Promise<Manifest> {
   }
   if (manifest === null || typeof manifest !== "object" || !("format" in manifest) || manifest.format !== FORMAT) throw notBackup();
   if (!("version" in manifest) || manifest.version !== VERSION) {
-    throw new HostError("backup_version", "This backup is from a newer Fang; update Fang to restore it", {
-      key: "backup_from_newer_fang",
+    throw new HostError("backup_version", "This backup is from a newer Void; update Void to restore it", {
+      key: "backup_from_newer_void",
     });
   }
   const createdAt = "createdAt" in manifest && typeof manifest.createdAt === "string" ? manifest.createdAt : "";
