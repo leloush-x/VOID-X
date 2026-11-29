@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { JsonObject } from "../src/framing.js";
+import { isObject, type JsonObject } from "../src/framing.js";
 import { type Dirs, installRealPi, makeDirs, removeDirs, runMode, runOp, startHost } from "./harness.js";
 
 /** Runs `login` for `providerId`, answering every prompt with `answer`; returns the prompts and the result. */
@@ -36,6 +36,17 @@ describe("login", () => {
     await removeDirs(dirs);
   });
 
+  /** Every model id Pi currently offers for `providerId`. */
+  async function providerIds(providerId: string): Promise<string[]> {
+    const result = await runOp("auth_status", dirs, {});
+    if (!isObject(result.data)) throw new Error(`auth_status failed: ${JSON.stringify(result)}`);
+    const entry = Array.isArray(result.data.builtin)
+      ? result.data.builtin.find((provider) => isObject(provider) && provider.id === providerId)
+      : undefined;
+    if (!isObject(entry) || !Array.isArray(entry.models)) throw new Error(`No ${providerId} in auth_status`);
+    return entry.models.flatMap((model) => (isObject(model) && typeof model.id === "string" ? [model.id] : []));
+  }
+
   it.each(["google", "zai", "kimi-coding", "openrouter", "nvidia"])("stores the API key the app enters for %s", async (providerId) => {
     const { prompts, result } = await login(dirs, providerId, "key-123");
     expect(result).toMatchObject({ ok: true });
@@ -52,34 +63,10 @@ describe("login", () => {
     const settingsPath = path.join(dirs.configDir, "settings.json");
     await writeFile(settingsPath, JSON.stringify({ enabledModels: ["anthropic/*"] }));
     expect((await login(dirs, "google", "key-123")).result).toMatchObject({ ok: true });
+    const google = (await providerIds("google")).map((id) => `google/${id}`);
     const settings: unknown = JSON.parse(await readFile(settingsPath, "utf8"));
     expect(settings).toMatchObject({
-      enabledModels: [
-        "anthropic/*",
-        "google/deep-research-max-preview-04-2026",
-        "google/deep-research-preview-04-2026",
-        "google/gemini-2.5-computer-use-preview-10-2025",
-        "google/gemini-2.5-flash",
-        "google/gemini-2.5-flash-lite",
-        "google/gemini-2.5-pro",
-        "google/gemini-3-flash-preview",
-        "google/gemini-3.1-flash-lite",
-        "google/gemini-3.1-flash-lite-preview",
-        "google/gemini-3.1-pro-preview",
-        "google/gemini-3.1-pro-preview-customtools",
-        "google/gemini-3.5-flash",
-        "google/gemini-3.5-flash-lite",
-        "google/gemini-3.6-flash",
-        "google/gemini-3.7-flash",
-        "google/gemini-3.8-flash",
-        "google/gemini-4-argon",
-        "google/gemini-flash-latest",
-        "google/gemini-flash-lite-latest",
-        "google/gemini-pro-latest",
-        "google/gemini-robotics-er-2-preview",
-        "google/gemma-4-26b-a4b-it",
-        "google/gemma-4-31b-it",
-      ],
+      enabledModels: ["anthropic/*", ...google],
     });
   });
 

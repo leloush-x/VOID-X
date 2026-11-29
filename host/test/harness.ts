@@ -1,6 +1,7 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { once } from "node:events";
+import { readFileSync } from "node:fs";
 import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { createServer, type Socket } from "node:net";
 import os from "node:os";
@@ -9,12 +10,14 @@ import { pathToFileURL } from "node:url";
 import { inject, onTestFinished } from "vitest";
 import { encodeLine, isObject, LineSplitter, type JsonObject } from "../src/framing.js";
 
-export const PI_VERSION = "1.5.2";
-/** The runtime `pi/package.json` that `ensure` would have installed: Pi alone, no packages for extensions. */
-export const PACKAGE_JSON = runtimeManifest([]);
 const FAKE_PI = path.join(import.meta.dirname, "fixtures/fake-pi.mjs");
 const REAL_PI = path.join(import.meta.dirname, "../node_modules/@earendil-works/pi-coding-agent");
 const PROVIDER_CREDENTIAL = /_(API_KEY|TOKEN)$|^(AWS|GOOGLE|AZURE)_/;
+
+/** The version of Pi actually installed as a devDependency, which `installRealPi` links in. */
+export const PI_VERSION: string = JSON.parse(readFileSync(path.join(REAL_PI, "package.json"), "utf8")).version;
+/** The runtime `pi/package.json` that `ensure` would have installed: Pi alone, no packages for extensions. */
+export const PACKAGE_JSON = runtimeManifest([]);
 
 export interface Dirs {
   base: string;
