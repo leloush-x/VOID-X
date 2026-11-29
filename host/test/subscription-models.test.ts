@@ -74,7 +74,8 @@ describe("subscription_models", () => {
       ok: true,
       data: {
         models: [
-          expect.objectContaining({ id: "k3", name: "Kimi K3", contextWindow: 1_048_576, maxTokens: 131_072 }),
+          // Pi's own catalogue values for k3 move between releases; assert only what the endpoint cannot know.
+          expect.objectContaining({ id: "k3", name: "Kimi K3", contextWindow: 1_048_576 }),
           {
             id: "k3.2-pro",
             name: "K3.2 Pro",
