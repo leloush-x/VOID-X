@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import io.voidharness.R
+import io.voidharness.host.LATEST_PI_VERSION
 
 /** A step's button; the first of a [StepSpec]'s is its main action. */
 internal data class StepButton(val label: String, val enabled: Boolean = true, val onClick: () -> Unit)
@@ -151,6 +152,7 @@ private fun runtimeSpec(state: OnboardingState, onAction: (SetupAction) -> Unit)
 private fun installPiSpec(state: OnboardingState, onAction: (SetupAction) -> Unit): StepSpec {
   val status = state.status(SetupStep.InstallPi)
   val version = state.expectedPiVersion
+  val floating = version == LATEST_PI_VERSION
   val install = StepButton(stringResource(R.string.onboarding_install_action), state.canLaunchHost) {
     onAction(SetupAction.InstallPi)
   }
@@ -160,8 +162,10 @@ private fun installPiSpec(state: OnboardingState, onAction: (SetupAction) -> Uni
     step = SetupStep.InstallPi,
     icon = R.drawable.ic_lucide_bot,
     title = stringResource(R.string.onboarding_install_title),
-    body = when (status) {
-      StepStatus.Done -> stringResource(R.string.onboarding_install_done, version)
+    body = when {
+      status == StepStatus.Done && floating -> stringResource(R.string.onboarding_install_done_latest)
+      status == StepStatus.Done -> stringResource(R.string.onboarding_install_done, version)
+      floating -> stringResource(R.string.onboarding_install_body_latest)
       else -> stringResource(R.string.onboarding_install_body, version)
     },
     status = status,

@@ -14,14 +14,14 @@
     "check": "pnpm run typecheck && pnpm run lint && pnpm run test"
   },
   "devDependencies": {
-    "@earendil-works/pi-ai": "1.5.2",
-    "@earendil-works/pi-coding-agent": "1.5.2",
-    "@types/node": "^26.6.6",
-    "diff": "9.0.0",
-    "esbuild": "^0.28.2",
-    "oxlint": "^1.93.0",
-    "typebox": "1.4.7",
-    "typescript": "^7.0.2",
-    "vitest": "^5.1.0"
+    "@earendil-works/pi-ai": "latest",
+    "@earendil-works/pi-coding-agent": "latest",
+    "@types/node": "latest",
+    "diff": "latest",
+    "esbuild": "latest",
+    "oxlint": "latest",
+    "typebox": "latest",
+    "typescript": "latest",
+    "vitest": "latest"
   }
 }

@@ -30,7 +30,7 @@ private sealed interface ReinstallOutcome {
   data class Failed(val message: String) : ReinstallOutcome
 }
 
-/** Wolfi and Pi versions, the permissions page, and reinstalling the pinned Pi runtime. */
+/** Wolfi and Pi versions, the permissions page, and reinstalling the Pi runtime the manifest asks for. */
 @Composable
 internal fun RuntimeSection(graph: AppGraph, onOpenPermissions: () -> Unit) {
   val context = LocalContext.current
@@ -42,10 +42,12 @@ internal fun RuntimeSection(graph: AppGraph, onOpenPermissions: () -> Unit) {
   var outcome by remember { mutableStateOf<ReinstallOutcome?>(null) }
   val failed = stringResource(R.string.provider_failed)
   val runtimeValue = runtime.version ?: stringResource(R.string.settings_runtime_not_installed)
-  val piValue = hello?.let { current ->
-    current.piVersion?.let { stringResource(R.string.settings_pi_version, it) }
+  val installedVersion = hello?.piVersion
+  val piValue =
+    installedVersion?.let { stringResource(R.string.settings_pi_version, it) }
       ?: stringResource(R.string.settings_pi_missing)
-  } ?: stringResource(R.string.settings_pi_missing)
+  // "latest" is a version spec, not a version: name the one installed, or say what install will fetch.
+  val installLabel = installedVersion ?: stringResource(R.string.settings_pi_latest)
   val reinstall = {
     progressLine = null
     outcome = null
@@ -70,7 +72,7 @@ internal fun RuntimeSection(graph: AppGraph, onOpenPermissions: () -> Unit) {
     SettingsDivider()
     ReinstallRow(
       installing = installing,
-      expectedVersion = hostClient.expectedPiVersion,
+      installLabel = installLabel,
       progressLine = progressLine,
       outcome = outcome,
       onReinstall = { reinstall() },
@@ -81,7 +83,7 @@ internal fun RuntimeSection(graph: AppGraph, onOpenPermissions: () -> Unit) {
 @Composable
 private fun ReinstallRow(
   installing: Boolean,
-  expectedVersion: String,
+  installLabel: String,
   progressLine: String?,
   outcome: ReinstallOutcome?,
   onReinstall: () -> Unit,
@@ -89,7 +91,7 @@ private fun ReinstallRow(
   val colors = voidColors
   val subtitle =
     when {
-      installing -> stringResource(R.string.settings_reinstall_running, expectedVersion)
+      installing -> stringResource(R.string.settings_reinstall_running, installLabel)
       outcome is ReinstallOutcome.Installed -> stringResource(R.string.settings_reinstall_done, outcome.version)
       else -> null
     }

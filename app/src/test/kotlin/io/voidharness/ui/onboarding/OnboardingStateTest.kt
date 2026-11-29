@@ -2,6 +2,7 @@ package io.voidharness.ui.onboarding
 
 import io.voidharness.host.HostFailure
 import io.voidharness.host.HostHello
+import io.voidharness.host.LATEST_PI_VERSION
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -86,6 +87,15 @@ class OnboardingStateTest {
   }
 
   @Test
+  fun aFloatingVersionIsReadyWithAnyInstalledAgent() {
+    val installed = READY.copy(piVersion = "9.9.9")
+    assertTrue(state(checks(), expected = LATEST_PI_VERSION, hello = installed).piReady)
+    assertFalse(state(checks(), expected = LATEST_PI_VERSION, hello = null).piReady)
+    assertFalse(state(checks(), hello = installed).piReady)
+    assertTrue(state(checks(), hello = READY).piReady)
+  }
+
+  @Test
   fun aFailureFixedBySetupPinsItselfToTheStepThatFixesIt() {
     assertEquals(SetupStep.Runtime, HostFailure.Runtime().toSetupError().step)
     assertEquals(SetupStep.Runtime, HostFailure.Permission().toSetupError().step)
@@ -124,11 +134,12 @@ class OnboardingStateTest {
     installing: Boolean = false,
     runtimeInstalling: Boolean = false,
     hello: HostHello? = null,
+    expected: String = PI_VERSION,
     error: SetupError? = null,
   ) = OnboardingState(
     checks = checks,
     hello = hello,
-    expectedPiVersion = PI_VERSION,
+    expectedPiVersion = expected,
     setupComplete = complete,
     passedPages = passed,
     blockedPermissions = emptySet(),

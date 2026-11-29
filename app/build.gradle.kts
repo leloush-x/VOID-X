@@ -27,11 +27,12 @@ abstract class HostBundle : Exec() {
 
 // The in-runtime host is a TypeScript package; its bundle ships as an APK asset.
 val hostInstall = tasks.register<Exec>("hostInstall") {
-  description = "Installs the host package's pinned toolchain."
+  description = "Installs the host package's toolchain, resolving any latest dependencies to the newest release."
   workingDir = hostDir.asFile
   inputs.files(hostDir.file("package.json"), hostDir.file("pnpm-lock.yaml"), hostDir.file("pnpm-workspace.yaml"))
   outputs.file(hostDir.file("node_modules/.modules.yaml"))
-  commandLine("pnpm", "install", "--frozen-lockfile")
+  // Without this, `latest` devDependencies stay at the versions the lockfile pinned when it was written.
+  commandLine("pnpm", "install", "--no-frozen-lockfile")
 }
 
 val hostBuild = tasks.register<HostBundle>("hostBuild") {

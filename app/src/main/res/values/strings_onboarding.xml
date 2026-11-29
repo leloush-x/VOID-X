@@ -49,6 +49,8 @@
     <string name="onboarding_install_checking">Checking the agent…</string>
     <string name="onboarding_install_running">Installing…</string>
     <string name="onboarding_install_done">Pi %1$s is installed.</string>
+    <string name="onboarding_install_body_latest">ᴠᴏɪᴅ x installs the latest Pi inside Wolfi OS. It takes a few minutes.</string>
+    <string name="onboarding_install_done_latest">The latest Pi is installed.</string>
     <string name="onboarding_install_failed">Installing the agent failed.</string>
     <string name="onboarding_install_action">Install</string>
 

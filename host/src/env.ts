@@ -66,7 +66,7 @@ export async function piEntry(root: string): Promise<string> {
 }
 
 /**
- * Present while `ensure` installs the runtime, from before it writes the runtime's manifests until `npm ci` succeeds, so
+ * Present while `ensure` installs the runtime, from before it writes the runtime's manifest until npm install succeeds, so
  * an install that was cut off counts as unfinished even though the manifests already match.
  */
 export function piInstallingMarker(root: string): string {

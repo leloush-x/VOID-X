@@ -6,7 +6,7 @@ import { HostError, installedPiVersion, piInstallComplete, piInstallingMarker } 
 import type { JsonObject } from "../framing.js";
 import { type InstallLock, withInstallLock } from "../install-lock.js";
 import type { ModeContext } from "../mode.js";
-import { stringParam } from "../params.js";
+import { nullableStringParam, stringParam } from "../params.js";
 import { installVoidExtensions, voidExtensionsParam } from "../void-extensions.js";
 
 /** Longest progress line forwarded; npm never needs more, and the app shows only a few lines. */
@@ -39,15 +39,15 @@ export function commandFailed(code: string, command: string, exit: number | null
   return new HostError(code, `${command} failed (exit ${exit})`, { key: "command_failed", args: { command, exit } });
 }
 
-export async function npmCi(ctx: ModeContext, cwd: string, lock: InstallLock): Promise<void> {
+export async function npmInstall(ctx: ModeContext, cwd: string, lock: InstallLock): Promise<void> {
   let offline = false;
   const send = (line: string): void => {
     offline ||= isNpmNetworkError(line);
     ctx.conn.send({ type: "void_progress", line });
   };
   // npm at --loglevel=error stays quiet until it's done; this line tells the app it's installing, not just checking.
-  send("npm ci");
-  const args = ["ci", "--ignore-scripts", "--no-audit", "--no-fund", "--no-update-notifier", "--loglevel=error"];
+  send("npm install");
+  const args = ["install", "--ignore-scripts", "--no-audit", "--no-fund", "--no-update-notifier", "--loglevel=error"];
   const child = spawn("npm", args, {
     cwd,
     signal: ctx.signal,
@@ -82,17 +82,19 @@ export async function npmCi(ctx: ModeContext, cwd: string, lock: InstallLock): P
       key: "agent_download_offline",
     });
   }
-  throw commandFailed("npm_failed", "npm ci", code);
+  throw commandFailed("npm_failed", "npm install", code);
 }
 
 /**
- * Installs the pinned runtime unless it's already installed in full, or always when `reinstall` is true, then
- * Void's extensions.
+ * Installs the runtime unless it's already installed in full, or always when `reinstall` is true, then
+ * Void's extensions. `latest` (or a missing lockfile) resolves whatever Pi version the manifest asks for.
  */
 export async function ensure(ctx: ModeContext): Promise<JsonObject> {
   const packageJson = stringParam(ctx.params, "packageJson");
-  const packageLock = stringParam(ctx.params, "packageLock");
+  const packageLock = nullableStringParam(ctx.params, "packageLock");
   const expectedVersion = stringParam(ctx.params, "expectedVersion");
+  const resolvingLatest = expectedVersion === "latest" || packageLock === null;
+  const lockfile = resolvingLatest ? null : packageLock;
   const voidExtensions = voidExtensionsParam(ctx.params);
   const piDir = join(ctx.env.root, "pi");
   await mkdir(piDir, { recursive: true });
@@ -105,19 +107,24 @@ export async function ensure(ctx: ModeContext): Promise<JsonObject> {
       readFile(packageJsonPath, "utf8").catch(() => null),
       readFile(lockPath, "utf8").catch(() => null),
     ]);
-    // rpc refuses a package.json that differs from the app's, so both files must match to skip the install.
+    // rpc refuses a package.json that differs from the app's. A resolving install has no fixed version or lock to
+    // compare, so the manifest and the install marker stand in for them.
     const current =
       ctx.params.reinstall !== true &&
-      (await installedPiVersion(ctx.env.root)) === expectedVersion &&
       onDiskPackageJson === packageJson &&
-      onDiskLock === packageLock &&
+      (resolvingLatest || ((await installedPiVersion(ctx.env.root)) === expectedVersion && onDiskLock === lockfile)) &&
       (await piInstallComplete(ctx.env.root));
     if (current) return;
     const marker = piInstallingMarker(ctx.env.root);
     await writeFile(marker, "");
     await writeFile(packageJsonPath, packageJson);
-    await writeFile(lockPath, packageLock);
-    await npmCi(ctx, piDir, lock);
+    if (lockfile === null) {
+      // A lock left by an earlier install would pin npm install to the old version instead of resolving the manifest.
+      await rm(lockPath, { force: true });
+    } else {
+      await writeFile(lockPath, lockfile);
+    }
+    await npmInstall(ctx, piDir, lock);
     await rm(marker, { force: true });
   });
   await installVoidExtensions(ctx.env.root, voidExtensions);

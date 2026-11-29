@@ -7,21 +7,21 @@ import { clearStaleLock, livePid } from "./pid-lock.js";
 const LOCK_FILE = "install.lock";
 const HOST = ["host.mjs"];
 /**
- * Names the `npm ci` the holder started, which outlives a host whose install was cancelled while npm rolls back what
- * it unpacked. Only the holder writes it.
+ * Names the npm install the holder started, which outlives a host whose install was cancelled while npm rolls back
+ * what it unpacked. Only the holder writes it.
  */
 const NPM_FILE = "install.lock.npm";
 const NPM = ["npm"];
 const POLL_MS = 500;
 
 export interface InstallLock {
-  /** Records [pid] as this install's `npm ci`, so no other install starts until it exits. */
+  /** Records [pid] as this install's npm process, so no other install starts until it exits. */
   recordNpm(pid: number): Promise<void>;
 }
 
 /**
  * Runs `run` holding the install lock: one install of the runtime at a time, across host processes, and none while an
- * `npm ci` an earlier install started is still running, even when the host that started it is gone. Waits while a live
+ * npm install an earlier install started is still running, even when the host that started it is gone. Waits while a live
  * host holds the lock, then while the npm it recorded runs, until [signal] aborts; a lock whose host is gone is taken
  * over.
  */

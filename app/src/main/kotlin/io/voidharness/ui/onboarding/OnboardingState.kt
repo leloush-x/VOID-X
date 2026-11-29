@@ -22,6 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.voidharness.AppGraph
 import io.voidharness.host.AuthStatus
 import io.voidharness.host.HostHello
+import io.voidharness.host.LATEST_PI_VERSION
 import io.voidharness.wolfi.WolfiRuntime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -146,7 +147,9 @@ internal data class OnboardingState(
   val error: SetupError?,
   val authStatus: AuthStatus?,
 ) {
-  val piReady: Boolean get() = hello?.piVersion == expectedPiVersion
+  /** A floating version spec is satisfied by any installed Pi; an exact one still has to match. */
+  val piReady: Boolean
+    get() = hello?.piVersion?.let { it == expectedPiVersion || expectedPiVersion == LATEST_PI_VERSION } ?: false
 
   /** The local Wolfi runtime is ready, so a host can be started at all. */
   val canLaunchHost: Boolean get() = checks.runtimeInstalled

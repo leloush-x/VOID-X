@@ -1,4 +1,4 @@
-import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { chmod, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { isNpmNetworkError } from "../src/modes/ensure.js";
@@ -78,5 +78,40 @@ describe("ensure mode", () => {
 
     expect(result).toMatchObject({ ok: false, code: "bad_params" });
     expect(await readdir(dirs.root)).not.toContain("escape");
+  });
+
+  it("resolves latest with npm install and reports the installed version", async () => {
+    // Stands in for npm: records its arguments and installs a concrete Pi version the manifest doesn't name.
+    const bin = path.join(dirs.base, "bin");
+    const npmLog = path.join(dirs.base, "npm.log");
+    await mkdir(bin);
+    const npm = path.join(bin, "npm");
+    await writeFile(
+      npm,
+      `#!/bin/sh
+echo "$*" >> ${npmLog}
+package="$PWD/node_modules/@earendil-works/pi-coding-agent"
+mkdir -p "$package/dist/bundle"
+echo '{"name":"@earendil-works/pi-coding-agent","version":"9.9.9","bin":{"pi":"dist/bundle/cli.js"}}' > "$package/package.json"
+: > "$package/dist/bundle/cli.js"
+`,
+    );
+    await chmod(npm, 0o755);
+    const packageJson = JSON.stringify({ name: "void-pi-runtime", private: true, dependencies: { "@earendil-works/pi-coding-agent": "latest" } });
+    const progress: string[] = [];
+
+    const result = await runMode(
+      "ensure",
+      dirs,
+      { packageJson, expectedVersion: "latest", voidExtensions: [] },
+      { PATH: `${bin}:${process.env.PATH ?? ""}` },
+      progress,
+    );
+
+    expect(result).toMatchObject({ ok: true, data: { piVersion: "9.9.9" } });
+    expect(progress).toContain("npm install");
+    expect(await readFile(npmLog, "utf8")).toMatch(/^install --ignore-scripts --no-audit --no-fund/m);
+    expect(await readFile(path.join(dirs.root, "pi/package.json"), "utf8")).toBe(packageJson);
+    expect(await readFile(path.join(dirs.root, "pi/package-lock.json"), "utf8").catch(() => null)).toBeNull();
   });
 });

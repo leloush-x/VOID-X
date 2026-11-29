@@ -11,6 +11,7 @@ import {
   type HostRun,
   installFakePi,
   makeDirs,
+  piDir,
   PACKAGE_JSON,
   PI_VERSION,
   removeDirs,
@@ -255,6 +256,24 @@ describe("rpc mode", () => {
     expect(await run.next()).toMatchObject({ type: "void_result", ok: false, code: "pi_version" });
     expect(await run.next()).toBeUndefined();
   });
+
+  it("accepts any installed Pi version when the app expects latest", async () => {
+    const { run } = await startHost("rpc", dirs);
+    await run.next();
+    run.send({ type: "void_request", params: { cwd: dirs.home, sessionPath: null, expectedVersion: "latest", packageJson: PACKAGE_JSON, voidExtensions: [] } });
+    expect(await run.next()).toMatchObject({ type: "ready" });
+    run.socket.end();
+    await run.exited;
+  }, 60_000);
+
+  it("refuses latest when Pi is not installed", async () => {
+    await rm(piDir(dirs), { recursive: true, force: true });
+    const { run } = await startHost("rpc", dirs);
+    await run.next();
+    run.send({ type: "void_request", params: { cwd: dirs.home, sessionPath: null, expectedVersion: "latest", packageJson: PACKAGE_JSON, voidExtensions: [] } });
+    expect(await run.next()).toMatchObject({ type: "void_result", ok: false, code: "pi_version" });
+    expect(await run.next()).toBeUndefined();
+  }, 60_000);
 
   it("refuses to start Pi while a backup or restore holds the config lock", async () => {
     await holdConfigLock(dirs);

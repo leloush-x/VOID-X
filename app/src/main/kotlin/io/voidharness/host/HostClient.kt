@@ -21,6 +21,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import org.json.JSONObject
 
+/** A floating dependency spec: the host installs the newest matching version and accepts any installed Pi. */
+internal const val LATEST_PI_VERSION = "latest"
+
 /**
  * Suspend API over `host.mjs` modes. Each call launches one host process, sends one
  * `void_request` and, except for [openRpc], reads lines until `void_result`.
@@ -63,7 +66,10 @@ internal class HostClient(context: Context, private val foreground: Flow<Boolean
     }
   }
 
-  /** The Pi version the bundled `pi/package.json` pins. */
+  /**
+   * The Pi version spec in the bundled `pi/package.json`. The literal [LATEST_PI_VERSION] is returned as-is and means
+   * any installed version, rather than an exact one to compare against.
+   */
   val expectedPiVersion: String by lazy {
     JSONObject(packageJson).getJSONObject("dependencies").getString(PI_PACKAGE)
   }
@@ -77,7 +83,7 @@ internal class HostClient(context: Context, private val foreground: Flow<Boolean
   /** True while [ensure] runs. */
   val installing: StateFlow<Boolean> = installingState.asStateFlow()
 
-  /** Installs the pinned Pi runtime if needed, and every bundled extension, and returns the installed version. */
+  /** Installs the Pi runtime the manifest asks for if needed, and every bundled extension, and returns its version. */
   suspend fun ensure(onProgress: (String) -> Unit): String {
     installingState.value = true
     try {
@@ -91,7 +97,6 @@ internal class HostClient(context: Context, private val foreground: Flow<Boolean
         }
         JSONObject()
           .put("packageJson", packageJson)
-          .put("packageLock", asset(PACKAGE_LOCK))
           .put("expectedVersion", expectedPiVersion)
           .put("voidExtensions", JSONArray(extensions))
       }
@@ -496,7 +501,6 @@ internal class HostClient(context: Context, private val foreground: Flow<Boolean
   private companion object {
     const val TAG = "VoidHost"
     const val PACKAGE_JSON = "pi/package.json"
-    const val PACKAGE_LOCK = "pi/package-lock.json"
     const val PI_PACKAGE = "@earendil-works/pi-coding-agent"
     const val DEFAULT_TIMEOUT_MILLIS = 60_000L
     const val ENSURE_TIMEOUT_MILLIS = 15 * 60_000L

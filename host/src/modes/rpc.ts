@@ -143,7 +143,7 @@ export async function rpc(ctx: ModeContext): Promise<void> {
   const packageJson = stringParam(ctx.params, "packageJson");
   const voidExtensions = voidExtensionFingerprintsParam(ctx.params);
   const installed = await installedPiVersion(ctx.env.root);
-  if (installed !== expectedVersion) {
+  if (expectedVersion === "latest" ? installed === null : installed !== expectedVersion) {
     const refusal =
       installed === null
         ? new HostError("pi_version", `The agent is not installed; Void needs ${expectedVersion}`, {

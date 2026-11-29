@@ -14,7 +14,7 @@ const runtimeManifest: unknown = JSON.parse(await readFile("../app/src/main/asse
 if (typeof runtimeManifest !== "object" || runtimeManifest === null || !("dependencies" in runtimeManifest)) {
   throw new Error("The Pi runtime's package.json has no dependencies");
 }
-/** The packages `npm ci` installs in Void's Pi runtime, which the extensions saved there import at run time. */
+/** The packages npm installs in Void's Pi runtime, which the extensions saved there import at run time. */
 const runtimePackages = Object.keys(Object(runtimeManifest.dependencies));
 
 const out = process.env.OUT;
