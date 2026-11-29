@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-  namespace = "io.void.harness.wolfi"
+  namespace = "io.voidharness.wolfi"
   compileSdk = 37
   ndkVersion = "30.0.16248370"
 

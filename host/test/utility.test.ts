@@ -62,7 +62,7 @@ describe("utility mode", () => {
    */
   it("registers every operation the app sends to the utility host", async () => {
     const client = await readFile(
-      path.join(import.meta.dirname, "../../app/src/main/kotlin/io/void/harness/host/HostClient.kt"),
+      path.join(import.meta.dirname, "../../app/src/main/kotlin/io/voidharness/host/HostClient.kt"),
       "utf8",
     );
     const ops = [...new Set([...client.matchAll(/utilityData\(\s*"([a-z_]+)"/g)].map((match) => match[1] as string))];

@@ -111,7 +111,7 @@ if adb -s "$serial" shell dumpsys package com.termux | grep -q 'versionName=goog
 	fi
 else
 	# Android lets an app start Termux's command service only while it is on screen.
-	adb -s "$serial" shell am start -W -n "$DEV_PACKAGE/io.void.harness.MainActivity" >/dev/null
+	adb -s "$serial" shell am start -W -n "$DEV_PACKAGE/io.voidharness.MainActivity" >/dev/null
 	adb -s "$serial" shell "run-as $DEV_PACKAGE am start-foreground-service --user 0 \
 		-n com.termux/com.termux.app.RunCommandService -a com.termux.RUN_COMMAND \
 		--es com.termux.RUN_COMMAND_PATH $TERMUX_BIN/node \

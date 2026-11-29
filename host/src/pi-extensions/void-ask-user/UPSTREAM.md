@@ -22,7 +22,7 @@ Everything below is a deliberate Void change. Keep each one when folding in a re
 ### Outside this folder
 
 - `host/build.ts` bundles `index.ts` into the APK asset `void-extensions/void-ask-user.js`, leaving `@earendil-works/*` and `@sinclair/typebox` out because Pi's loader hands an extension its own copies of them. The bundle starts with upstream's MIT notice, and the build writes `licenses/pi-ask-user.txt` for the app's license list.
-- `BundledExtension.AskUser` in `app/src/main/kotlin/io/void/harness/data/BundledExtension.kt` installs it as `<root>/extensions/void-ask-user/index.js`, which Settings can turn off and on like every other Void extension.
+- `BundledExtension.AskUser` in `app/src/main/kotlin/io/voidharness/data/BundledExtension.kt` installs it as `<root>/extensions/void-ask-user/index.js`, which Settings can turn off and on like every other Void extension.
 - `host/src/modes/rpc.ts` leaves `void-ask-user` out when Pi's global settings install `npm:pi-ask-user` or the repository from git, because Pi exits when two extensions register the same tools.
 - `host/tsconfig.json` and `host/.oxlintrc.json` leave this folder out, because upstream's compiler settings are looser than the host's. Only esbuild checks it, when it bundles the extension.
 

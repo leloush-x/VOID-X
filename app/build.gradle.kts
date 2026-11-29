@@ -349,7 +349,7 @@ tasks.matching { it.name.startsWith("configureCMake") || it.name.startsWith("bui
 }
 
 android {
-  namespace = "io.void.harness"
+  namespace = "io.voidharness"
   compileSdk = 37
 
   defaultConfig {
