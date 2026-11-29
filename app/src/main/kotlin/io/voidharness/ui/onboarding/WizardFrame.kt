@@ -49,7 +49,7 @@ internal fun WizardTopBar(state: OnboardingState, step: SetupStep?, onBack: (() 
     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
       val steps = state.visibleSteps
       if (step != null && step in steps) {
-        ProgressDots(done = steps.map { state.status(it) == StepStatus.Done }, current = steps.indexOf(step))
+        ProgressTrack(done = steps.map { state.status(it) == StepStatus.Done }, current = steps.indexOf(step))
       }
     }
     Box(Modifier.size(BAR_BUTTON_SIZE), contentAlignment = Alignment.Center) {
@@ -162,6 +162,7 @@ internal fun ColumnScope.StepButtons(spec: StepSpec, onContinue: () -> Unit, onS
         button.onClick,
         Modifier.fillMaxWidth().heightIn(min = BUTTON_HEIGHT),
         button.enabled,
+        pill = true,
       )
     }
   }
@@ -178,7 +179,7 @@ internal fun ColumnScope.StepButtons(spec: StepSpec, onContinue: () -> Unit, onS
 /** A page's main action, full width. */
 @Composable
 internal fun WizardPrimary(text: String, onClick: () -> Unit, enabled: Boolean = true) {
-  PrimaryButton(text, onClick, Modifier.fillMaxWidth().heightIn(min = BUTTON_HEIGHT), enabled)
+  PrimaryButton(text, onClick, Modifier.fillMaxWidth().heightIn(min = BUTTON_HEIGHT), enabled, pill = true)
 }
 
 private val TOP_BAR_HEIGHT = 56.dp

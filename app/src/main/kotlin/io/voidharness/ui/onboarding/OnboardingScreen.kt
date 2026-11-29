@@ -162,9 +162,7 @@ private fun AdvanceWhenDone(
 @Composable
 private fun WelcomePage(onStart: () -> Unit) {
   WizardPage(
-    illustration = {
-      SimmeringPot(size = POT_SIZE, tint = voidColors.foreground)
-    },
+    illustration = { VoidBrandMark() },
     title = stringResource(R.string.onboarding_welcome_title),
     body = stringResource(R.string.onboarding_welcome_body),
     buttons = { WizardPrimary(stringResource(R.string.onboarding_get_started), onStart) },
@@ -174,7 +172,7 @@ private fun WelcomePage(onStart: () -> Unit) {
 @Composable
 private fun DonePage(signedIn: Boolean, onFinish: () -> Unit, onAddProvider: () -> Unit) {
   WizardPage(
-    illustration = { SimmeringPot(size = POT_SIZE, tint = voidColors.foreground) },
+    illustration = { VoidBrandMark() },
     title = stringResource(R.string.onboarding_done_title),
     body = stringResource(if (signedIn) R.string.onboarding_done_body else R.string.onboarding_done_body_no_model),
     buttons = {

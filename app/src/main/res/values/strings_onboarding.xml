@@ -11,6 +11,8 @@
     <string name="onboarding_back">Back</string>
     <string name="onboarding_close">Close setup</string>
     <string name="onboarding_progress">Step %1$d of %2$d</string>
+    <!-- %1$d is the current step number; %2$d is the number of visible steps. -->
+    <string name="onboarding_step_count">%1$d / %2$d</string>
     <string name="onboarding_no_activity">No app on this device can open that.</string>
 
     <string name="onboarding_welcome_title">Welcome to ᴠᴏɪᴅ x</string>

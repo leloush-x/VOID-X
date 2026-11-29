@@ -65,17 +65,23 @@ internal fun SetupPage(header: @Composable () -> Unit, content: @Composable Colu
   }
 }
 
-/** [spec] as a numbered card: surface1, 1dp border, radius 8, status badge and title over its content. */
+/** [spec] as a numbered card: tonal surface, status-tinted border, status badge and title over its content. */
 @Composable
 internal fun StepCard(spec: StepSpec, number: Int, modifier: Modifier = Modifier) {
   val colors = voidColors
-  val shape = RoundedCornerShape(VoidTokens.Radius.lg)
+  val shape = RoundedCornerShape(VoidTokens.Radius.xl)
+  val statusBorder = when (spec.status) {
+    StepStatus.Running -> colors.accent
+    StepStatus.Failed -> colors.destructive
+    StepStatus.Done, StepStatus.Pending -> colors.border
+  }
+  val emphasized = spec.status == StepStatus.Running || spec.status == StepStatus.Failed
   Column(
     modifier =
       modifier
         .fillMaxWidth()
         .background(colors.surface1, shape)
-        .border(1.dp, colors.border, shape)
+        .border(if (emphasized) 2.dp else 1.dp, statusBorder, shape)
         .padding(VoidTokens.Spacing.s16),
     verticalArrangement = Arrangement.spacedBy(VoidTokens.Spacing.s8),
   ) {
@@ -89,7 +95,7 @@ internal fun StepCard(spec: StepSpec, number: Int, modifier: Modifier = Modifier
         modifier = Modifier.weight(1f),
         color = colors.foreground,
         fontSize = VoidTokens.FontSize.base,
-        fontWeight = FontWeight.Medium,
+        fontWeight = FontWeight.SemiBold,
         lineHeight = CARD_TITLE_LINE_HEIGHT,
       )
       requirementLabel(spec.step.requirement)?.let {
@@ -109,9 +115,9 @@ internal fun StepCard(spec: StepSpec, number: Int, modifier: Modifier = Modifier
         spec.buttons.forEachIndexed { index, button ->
           // Once a step is done its buttons only redo it, so none of them is the main action any more.
           if (index == 0 && spec.status != StepStatus.Done) {
-            PrimaryButton(button.label, button.onClick, enabled = button.enabled)
+            PrimaryButton(button.label, button.onClick, enabled = button.enabled, pill = true)
           } else {
-            SecondaryButton(button.label, button.onClick, enabled = button.enabled)
+            SecondaryButton(button.label, button.onClick, enabled = button.enabled, pill = true)
           }
         }
       }
@@ -129,28 +135,32 @@ internal fun requirementLabel(requirement: Requirement): String? = when (require
 @Composable
 private fun StatusBadge(number: Int, status: StepStatus) {
   val colors = voidColors
-  Box(modifier = Modifier.size(22.dp), contentAlignment = Alignment.Center) {
+  val container = when (status) {
+    StepStatus.Done, StepStatus.Running -> colors.accent
+    StepStatus.Failed -> colors.destructive
+    StepStatus.Pending -> colors.surface2
+  }
+  val content = if (status == StepStatus.Pending) colors.foregroundMuted else colors.accentForeground
+  Box(
+    modifier = Modifier.size(BADGE_SIZE).background(container, CircleShape),
+    contentAlignment = Alignment.Center,
+  ) {
     when (status) {
       StepStatus.Done -> LucideIcon(
         icon = R.drawable.ic_lucide_check,
         contentDescription = stringResource(R.string.onboarding_status_done),
-        tint = colors.accent,
+        tint = content,
       )
 
-      StepStatus.Running -> SimmeringPot(tint = colors.foreground)
+      StepStatus.Running -> SimmeringPot(size = VoidTokens.IconSize.md, tint = content)
 
       StepStatus.Failed -> LucideIcon(
         icon = R.drawable.ic_lucide_circle_alert,
         contentDescription = stringResource(R.string.onboarding_status_failed),
-        tint = colors.destructive,
+        tint = content,
       )
 
-      StepStatus.Pending -> Box(
-        modifier = Modifier.size(22.dp).border(1.dp, colors.borderAccent, CircleShape),
-        contentAlignment = Alignment.Center,
-      ) {
-        Text(text = number.toString(), color = colors.foregroundMuted, fontSize = VoidTokens.FontSize.sm)
-      }
+      StepStatus.Pending -> Text(text = number.toString(), color = content, fontSize = VoidTokens.FontSize.sm)
     }
   }
 }
@@ -181,13 +191,19 @@ internal fun WaitingRow(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+internal fun PrimaryButton(
+  text: String,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+  enabled: Boolean = true,
+  pill: Boolean = false,
+) {
   val colors = voidColors
   Button(
     onClick = onClick,
-    modifier = modifier.heightIn(min = 36.dp),
+    modifier = modifier.heightIn(min = if (pill) 48.dp else 36.dp),
     enabled = enabled,
-    shape = RoundedCornerShape(VoidTokens.Radius.md),
+    shape = if (pill) RoundedCornerShape(percent = 50) else RoundedCornerShape(VoidTokens.Radius.md),
     colors =
       ButtonDefaults.buttonColors(
         containerColor = colors.accent,
@@ -207,13 +223,14 @@ internal fun SecondaryButton(
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
   enabled: Boolean = true,
+  pill: Boolean = false,
 ) {
   val colors = voidColors
   OutlinedButton(
     onClick = onClick,
-    modifier = modifier.heightIn(min = 36.dp),
+    modifier = modifier.heightIn(min = if (pill) 48.dp else 36.dp),
     enabled = enabled,
-    shape = RoundedCornerShape(VoidTokens.Radius.md),
+    shape = if (pill) RoundedCornerShape(percent = 50) else RoundedCornerShape(VoidTokens.Radius.md),
     border = BorderStroke(1.dp, colors.borderAccent),
     colors =
       ButtonDefaults.outlinedButtonColors(
@@ -245,5 +262,6 @@ internal fun ProgressLines(lines: List<String>, modifier: Modifier = Modifier) {
 }
 
 private val ButtonPadding = PaddingValues(horizontal = VoidTokens.Spacing.s16, vertical = VoidTokens.Spacing.s6)
+private val BADGE_SIZE = 28.dp
 private val STEP_TEXT_LINE_HEIGHT = 19.sp
 private val CARD_TITLE_LINE_HEIGHT = 20.sp
