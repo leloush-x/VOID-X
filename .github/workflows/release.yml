@@ -18,6 +18,12 @@ name: Release
 on:
   push:
     branches: [main]
+    # Documentation-only pushes still land on main, but they do not need a new APK. Listing this workflow itself
+    # keeps the guard in force on the push that introduces it; any code change outside these paths still releases.
+    paths-ignore:
+      - 'README.md'
+      - 'docs/**'
+      - '.github/workflows/release.yml'
 
 permissions: {}
 
