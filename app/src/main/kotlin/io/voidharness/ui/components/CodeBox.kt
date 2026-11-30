@@ -107,21 +107,27 @@ internal fun OcCopyButton(text: String, modifier: Modifier = Modifier, tint: Col
     delay(COPIED_FEEDBACK_MS)
     showCheck = false
   }
+  // 48 dp touch target with a 28 dp visual icon inside it.
   Box(
-    modifier = modifier.size(28.dp).clip(CircleShape).clickable {
+    modifier = modifier.size(48.dp).clickable {
       copy(text)
       copies++
     },
     contentAlignment = Alignment.Center,
   ) {
-    LucideIcon(
-      icon = if (showCheck) R.drawable.ic_lucide_check else R.drawable.ic_lucide_copy,
-      contentDescription = stringResource(
-        if (showCheck) R.string.markdown_oc_copied else R.string.markdown_oc_copy_code,
-      ),
-      size = VoidTokens.IconSize.sm,
-      tint = tint,
-    )
+    Box(
+      modifier = Modifier.size(28.dp).clip(CircleShape),
+      contentAlignment = Alignment.Center,
+    ) {
+      LucideIcon(
+        icon = if (showCheck) R.drawable.ic_lucide_check else R.drawable.ic_lucide_copy,
+        contentDescription = stringResource(
+          if (showCheck) R.string.markdown_oc_copied else R.string.markdown_oc_copy_code,
+        ),
+        size = VoidTokens.IconSize.sm,
+        tint = tint,
+      )
+    }
   }
 }
 

@@ -72,7 +72,7 @@ Porting pipkin features/structure into fang (host core, subagents, differing mer
 - [x] Fix SN1 permission error (/proc/stat permission denied) via FakeProcfs + bind_if_blocked proc binds.
 - [x] Fix SCOM permission error: shared storage binds (/sdcard,/storage) gated on T1 permission (All-files/legacy).
 - [x] Copy proc config (FakeProcfs) so environment behaves like a real device.
-- [~] Port Termx tests: `FakeProcfsTest` added for wolfi-core (adapted) and verified on CI; BindTable/StorageAccess tests not directly portable because wolfi-core inlines bind/storage logic in `WolfiRuntime` (no separate classes like Termx).
+- [~] Port Termx tests: `FakeProcfsTest` added for wolfi (adapted) and verified on CI; BindTable/StorageAccess tests not directly portable because wolfi inlines bind/storage logic in `WolfiRuntime` (no separate classes like Termx).
 - [x] Keep Ghostty terminal widget (libghostty-android); runtime core updated.
 - [x] Verify: CLI/host checks and APK/tests green on CI at `4f14f08`.
 - Commit, tick, log.

@@ -73,17 +73,21 @@ fun IconButton28(
   tint: Color = voidColors.foreground,
   iconSize: Dp = VoidTokens.IconSize.md,
 ) {
+  // 48 dp touch target with a 28 dp visual icon inside it.
   Box(
     modifier =
       modifier
         .alpha(if (enabled) 1f else 0.5f)
-        .size(28.dp)
-        .clip(CircleShape)
-        .background(background)
+        .size(48.dp)
         .clickable(enabled = enabled, onClick = onClick),
     contentAlignment = Alignment.Center,
   ) {
-    LucideIcon(icon = icon, contentDescription = contentDescription, size = iconSize, tint = tint)
+    Box(
+      modifier = Modifier.size(28.dp).clip(CircleShape).background(background),
+      contentAlignment = Alignment.Center,
+    ) {
+      LucideIcon(icon = icon, contentDescription = contentDescription, size = iconSize, tint = tint)
+    }
   }
 }
 

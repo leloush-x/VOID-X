@@ -119,12 +119,10 @@ object RootfsExtractor {
             }
 
             val dest = File(target, relative)
-            // Never write through a symlink that points outside the rootfs.
-            if (!isInside(root, dest.parentFile)) {
-                skip(input, size)
-                skipPadding(input, size)
-                continue
-            }
+            // Tar paths are rooted in the extracted filesystem. Reject traversal rather than
+            // allowing File(target, "../…") to escape during an install.
+            validateArchivePath(relative)
+            validateInside(root, dest)
 
             when (type) {
                 TYPE_DIRECTORY -> {
@@ -146,8 +144,11 @@ object RootfsExtractor {
                     skip(input, size)
                 }
                 TYPE_HARDLINK -> {
-                    val source = File(target, linkName.removePrefix("./").trimStart('/'))
-                    if (!isInside(root, source.parentFile) || !source.exists()) {
+                    val sourcePath = linkName.removePrefix("./").trimStart('/')
+                    validateArchivePath(sourcePath)
+                    val source = File(target, sourcePath)
+                    validateInside(root, source)
+                    if (!source.exists()) {
                         skip(input, size)
                         skipPadding(input, size)
                         continue
@@ -178,10 +179,26 @@ object RootfsExtractor {
         return true
     }
 
-    private fun isInside(root: String, dir: File?): Boolean {
-        if (dir == null) return false
-        val path = runCatching { dir.canonicalPath }.getOrNull() ?: return false
-        return path == root || path.startsWith(root + File.separator)
+    /** Reject absolute/traversal path components before constructing an output path. */
+    private fun validateArchivePath(path: String) {
+        if (path.split('/').any { it == ".." }) {
+            throw IllegalStateException("The archive entry escapes the rootfs: $path")
+        }
+    }
+
+    /**
+     * Resolves the parent canonically and rejects any path that leaves the extraction root.
+     * This protects against pre-existing symlink ancestors; the rootfs is private to the app,
+     * so no untrusted concurrent writer should be able to race extraction.
+     */
+    private fun validateInside(root: String, file: File) {
+        val parent = file.parentFile ?: throw IllegalStateException("The archive entry has no parent: $file")
+        val canonicalParent = runCatching { parent.canonicalPath }.getOrElse {
+            throw IllegalStateException("The archive entry path cannot be resolved: $file", it)
+        }
+        if (canonicalParent != root && !canonicalParent.startsWith(root + File.separator)) {
+            throw IllegalStateException("The archive entry escapes the rootfs: $file")
+        }
     }
 
     private fun isSymlink(file: File): Boolean =

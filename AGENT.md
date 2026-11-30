@@ -16,14 +16,14 @@ Fang Harness is self-contained: it ships Wolfi OS (rootfs) and PRoot (libproot.s
 and runs the agent host inside that runtime. No external Termux app is required.
 
 - App-private runtime lives under `files/wolfi/`: `rootfs/`, `runtime/` (host + pinned Pi), `pi/` (Pi config/sessions).
-- `WolfiRuntime` (wolfi-core) downloads/unpacks Wolfi, installs Node.js + tools, writes the host bundle, and builds the PRoot command.
+- `WolfiRuntime` (wolfi) downloads/unpacks Wolfi, installs Node.js + tools, writes the host bundle, and builds the PRoot command.
 - The host is a Node program (`host.mjs`) shipped as an APK asset; `HostLauncher` starts it as a child through PRoot.
 - Connect-back protocol: app opens a loopback listener, host dials in with a single-use 32-byte token (constant-time compare). Wire format is hand-rolled JSONL (`host/src/framing.ts`), not readline.
 - Message types are `fang_`-prefixed and must agree between `app/.../host/HostProtocol.kt` and `host/src/main.ts`.
 
 ### Modules
 - `app/` — Jetpack Compose UI, ViewModels, data, host client, terminal, syntax.
-- `wolfi-core/` — PRoot runtime + Wolfi OS management (native cpp + Kotlin).
+- `wolfi/` — PRoot runtime + Wolfi OS management (native cpp + Kotlin).
 - `host/` — TypeScript host (esbuild bundle shipped as `fang-host.mjs`), with bundled Pi extensions under `host/src/pi-extensions/`.
 - `config/` — detekt config.
 - `site/` — Astro docs site.
@@ -73,10 +73,10 @@ Proc config: FakeProcfs generates /proc/* content so the environment behaves lik
 - Host lint and bundle build pass locally.
 
 ### Upgrade 7 — Termx terminal core (partial)
-- Added `wolfi-core/.../wolfi/FakeProcfs.kt` (Termx-style /proc sysdata generator).
+- Added `wolfi/.../wolfi/FakeProcfs.kt` (Termx-style /proc sysdata generator).
 - `WolfiRuntime`: generates fake proc files and binds them only when real `/proc/*` entries are blocked/unreadable (bind_if_blocked), fixing SN1 (/proc/stat permission denied) for htop/top.
 - `WolfiRuntime`: shared storage mounts (`/sdcard`, `/storage`) now gated on T1 permission (All-files on API 30+, legacy RW on 26-28), addressing SCOM/storage permission errors. Ghostty terminal widget unchanged.
-- Added adapted `wolfi-core/src/test/kotlin/io/leloush/fang/wolfi/FakeProcfsTest.kt` covering procfs content/count/format helpers. BindTable/StorageAccess tests from Termx are not directly portable because wolfi-core inlines that logic in `WolfiRuntime`.
+- Added adapted `wolfi/src/test/kotlin/io/leloush/fang/wolfi/FakeProcfsTest.kt` covering procfs content/count/format helpers. BindTable/StorageAccess tests from Termx are not directly portable because wolfi inlines that logic in `WolfiRuntime`.
 - Further Termx integration (full StorageAccess UI flow, AndroidDnsResolver etc.) pending.
 
 ### Parity port progress (partial)

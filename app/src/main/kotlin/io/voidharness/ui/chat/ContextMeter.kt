@@ -72,11 +72,11 @@ internal fun ContextMeter(usage: ContextUsage?, open: Boolean, onOpenChange: (Bo
     } else {
       stringResource(R.string.context_window_a11y, percent)
     }
+  // 48 dp touch target with a 28 dp visual ring inside it.
   Box(
     modifier =
       Modifier
-        .size(28.dp)
-        .clip(CircleShape)
+        .size(48.dp)
         .pointerInput(Unit) {
           awaitEachGesture {
             awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
@@ -89,7 +89,12 @@ internal fun ContextMeter(usage: ContextUsage?, open: Boolean, onOpenChange: (Bo
         .semantics { contentDescription = description },
     contentAlignment = Alignment.Center,
   ) {
-    ContextRing(usage?.percent)
+    Box(
+      modifier = Modifier.size(28.dp).clip(CircleShape),
+      contentAlignment = Alignment.Center,
+    ) {
+      ContextRing(usage?.percent)
+    }
     if (open) {
       BackHandler { onOpenChange(false) }
       val gap = with(LocalDensity.current) { VoidTokens.Spacing.s8.roundToPx() }

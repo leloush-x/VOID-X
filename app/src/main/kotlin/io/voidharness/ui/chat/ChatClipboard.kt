@@ -57,22 +57,27 @@ internal fun CopyButton(text: String, contentDescription: String, tint: Color, i
     delay(COPIED)
     showCheck = false
   }
+  // 48 dp touch target with a 28 dp visual icon inside it.
   Box(
     modifier = Modifier
-      .size(28.dp)
-      .clip(CircleShape)
+      .size(48.dp)
       .clickable {
         copy(text)
         copies++
       },
     contentAlignment = Alignment.Center,
   ) {
-    LucideIcon(
-      icon = if (showCheck) R.drawable.ic_lucide_check else R.drawable.ic_lucide_copy,
-      contentDescription = if (showCheck) stringResource(R.string.chat_copied) else contentDescription,
-      size = iconSize,
-      tint = tint,
-    )
+    Box(
+      modifier = Modifier.size(28.dp).clip(CircleShape),
+      contentAlignment = Alignment.Center,
+    ) {
+      LucideIcon(
+        icon = if (showCheck) R.drawable.ic_lucide_check else R.drawable.ic_lucide_copy,
+        contentDescription = if (showCheck) stringResource(R.string.chat_copied) else contentDescription,
+        size = iconSize,
+        tint = tint,
+      )
+    }
   }
 }
 

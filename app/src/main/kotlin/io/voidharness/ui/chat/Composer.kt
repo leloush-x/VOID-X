@@ -287,7 +287,7 @@ private fun FileChip(file: Attachment.File, onRemove: () -> Unit) {
         Text(
           text = Formatter.formatShortFileSize(context, file.bytes.size.toLong()),
           color = colors.foregroundMuted,
-          fontSize = 11.sp,
+          fontSize = VoidTokens.FontSize.base,
           maxLines = 1,
         )
       }
@@ -299,23 +299,26 @@ private fun FileChip(file: Attachment.File, onRemove: () -> Unit) {
 @Composable
 internal fun BoxScope.RemoveBadge(onRemove: () -> Unit) {
   val colors = voidColors
+  // 48 dp touch target with a smaller visual inside it.
   Box(
     modifier =
       Modifier
         .align(Alignment.TopStart)
         .offset(x = (-8).dp, y = (-8).dp)
-        .size(24.dp)
-        .clip(CircleShape)
-        .background(colors.surface2)
-        .border(1.dp, colors.border, CircleShape)
+        .size(48.dp)
         .clickable(onClick = onRemove),
     contentAlignment = Alignment.Center,
   ) {
-    LucideIcon(
-      icon = R.drawable.ic_lucide_x,
-      contentDescription = stringResource(R.string.chat_remove_attachment),
-      size = VoidTokens.IconSize.xs,
-    )
+    Box(
+      modifier = Modifier.size(20.dp).clip(CircleShape).background(colors.surface2).border(1.dp, colors.border, CircleShape),
+      contentAlignment = Alignment.Center,
+    ) {
+      LucideIcon(
+        icon = R.drawable.ic_lucide_x,
+        contentDescription = stringResource(R.string.chat_remove_attachment),
+        size = VoidTokens.IconSize.xs,
+      )
+    }
   }
 }
 

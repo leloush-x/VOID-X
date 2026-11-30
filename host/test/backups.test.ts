@@ -249,6 +249,22 @@ describe("configuration backups", () => {
     expect((await readdir(dirs.base)).toSorted()).toEqual(["config", "home", "prefix", "root", "shared"]);
   });
 
+  it("refuses an archive whose extracted files exceed the restore size limit", async () => {
+    const bytes = Buffer.alloc(50 * 1024 * 1024 + 1);
+    const large: TarEntry = {
+      type: "file",
+      path: "config/large.bin",
+      mode: 0o600,
+      mtime: 0,
+      size: bytes.length,
+      content: Readable.from([bytes]),
+    };
+    await writeArchive("oversized.tar.gz", [file("manifest.json", MANIFEST), large]);
+    const before = await snapshot(dirs.configDir);
+    expect(await runMode("backup_restore", dirs, { name: "oversized.tar.gz" })).toMatchObject({ ok: false, code: "bad_backup" });
+    expect(await snapshot(dirs.configDir)).toEqual(before);
+  });
+
   it("refuses an archive without Void's manifest", async () => {
     await writeArchive("other.tar.gz", [file("config/settings.json", "{}")]);
     expect(await runMode("backup_restore", dirs, { name: "other.tar.gz" })).toMatchObject({ ok: false, code: "not_backup" });

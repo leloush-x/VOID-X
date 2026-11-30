@@ -24,4 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "void-x"
 include(":app")
-include(":wolfi-core")
+include(":wolfi")

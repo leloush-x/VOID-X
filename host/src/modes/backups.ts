@@ -30,6 +30,8 @@ const FORMAT = "void-config-backup";
 const VERSION = 1;
 const MANIFEST = "manifest.json";
 const MAX_MANIFEST = 64 * 1024;
+/** Largest total extracted size a restore may write into staging, so a hostile archive cannot fill private storage. */
+const MAX_EXTRACT_SIZE = 50 * 1024 * 1024;
 /** Entries under `config/` in the archive; the manifest sits beside them. */
 const CONFIG = "config";
 const PROGRESS_INTERVAL_MS = 300;
@@ -387,6 +389,7 @@ async function extract(ctx: ModeContext, archive: string, staging: string): Prom
   const folders: { path: string; mode: number; mtime: number }[] = [];
   const counted = progress(ctx, "Restored", "backup_progress_restored");
   let first = true;
+  let extractedSize = 0;
   try {
     for await (const entry of readTar(gunzip as AsyncIterable<Buffer>)) {
       if (ctx.signal.aborted) throw new HostError("aborted", "The restore was cancelled");
@@ -424,10 +427,19 @@ async function extract(ctx: ModeContext, archive: string, staging: string): Prom
         links.push({ path: relativePath, target: entry.target });
         linkPaths.add(relativePath);
       } else {
+        if (entry.size > MAX_EXTRACT_SIZE - extractedSize) {
+          throw new HostError("bad_backup", "The backup is too large to restore.", { key: "backup_too_large" });
+        }
         await mkdir(dirname(target), { recursive: true });
         const handle = await open(target, "wx", 0o600);
         try {
-          for await (const chunk of entry.content) await handle.write(chunk);
+          for await (const chunk of entry.content) {
+            if (chunk.length > MAX_EXTRACT_SIZE - extractedSize) {
+              throw new HostError("bad_backup", "The backup is too large to restore.", { key: "backup_too_large" });
+            }
+            await handle.write(chunk);
+            extractedSize += chunk.length;
+          }
         } finally {
           await handle.close();
         }

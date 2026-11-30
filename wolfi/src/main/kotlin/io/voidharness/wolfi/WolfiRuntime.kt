@@ -7,11 +7,13 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Environment
 import android.system.Os
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 
 /**
@@ -412,6 +414,7 @@ class WolfiRuntime(context: Context) {
         }
       }
       if (temporary.length() < 1_000_000) throw IOException("The Wolfi download is empty")
+      verifyChecksum(temporary, asset)
       if (!temporary.renameTo(archive)) throw IOException("Could not keep the Wolfi download")
       return archive
     } catch (failure: Throwable) {
@@ -422,8 +425,56 @@ class WolfiRuntime(context: Context) {
     }
   }
 
+  /**
+   * Verifies the downloaded rootfs archive's SHA-256 against the checksum published with the release.
+   * Fails loudly on mismatch so an unsigned or tampered archive is never unpacked.
+   */
+  private fun verifyChecksum(file: File, asset: String) {
+    val checksumUrl = URL("$ROOTFS_REPO/releases/latest/download/SHA256SUMS")
+    val checksumConnection = (checksumUrl.openConnection() as HttpURLConnection).apply {
+      connectTimeout = 30_000
+      readTimeout = 30_000
+      instanceFollowRedirects = true
+      setRequestProperty("User-Agent", "VoidX")
+    }
+    val checksums = try {
+      checksumConnection.inputStream.use { input ->
+        val output = ByteArrayOutputStream()
+        val buffer = ByteArray(4096)
+        while (true) {
+          val count = input.read(buffer)
+          if (count < 0) break
+          if (output.size() + count > MAX_CHECKSUM_BYTES) throw IOException("Wolfi checksum list is too large")
+          output.write(buffer, 0, count)
+        }
+        output.toString(Charsets.US_ASCII.name())
+      }
+    } finally {
+      checksumConnection.disconnect()
+    }
+    val expected = checksums.lineSequence().mapNotNull { line ->
+      val fields = line.trim().split(Regex("\\s+"), limit = 2)
+      val filename = fields.getOrNull(1)?.trimStart('*', ' ', '.')?.substringAfterLast('/')
+      fields.firstOrNull()?.takeIf { filename == asset && it.matches(Regex("[0-9a-fA-F]{64}")) }
+    }.firstOrNull() ?: throw IOException("No SHA-256 checksum published for $asset — refusing to install an unverified rootfs")
+    val digest = MessageDigest.getInstance("SHA-256")
+    file.inputStream().use { input ->
+      val buffer = ByteArray(64 * 1024)
+      while (true) {
+        val count = input.read(buffer)
+        if (count < 0) break
+        if (count > 0) digest.update(buffer, 0, count)
+      }
+    }
+    val actual = digest.digest().joinToString("") { "%02x".format(it) }
+    if (!actual.equals(expected, ignoreCase = true)) {
+      throw IOException("The Wolfi download's SHA-256 does not match the published checksum: expected $expected, got $actual")
+    }
+  }
+
   companion object {
     const val ROOTFS_REPO = "https://github.com/leloush-x/wolfi-os-rootfs"
+    private const val MAX_CHECKSUM_BYTES = 64 * 1024
 
     /**
      * The root of the Wolfi OS the runtime runs: the folder a chat opens in, what `~` means, and the home the
