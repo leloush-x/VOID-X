@@ -58,7 +58,7 @@ fun VoidRing(
   val still = reduceMotion || LocalOrbsFrozen.current
   val description = contentDescription
   val described = modifier.size(size).then(
-    if (description != null) Modifier.semantics { contentDescription = description } else Modifier,
+    if (description != null) Modifier.semantics { this.contentDescription = description } else Modifier,
   )
   Canvas(described) {
     val beat = if (still) 1f else breath.value
