@@ -67,7 +67,9 @@ internal fun ProvidersScreen(
   var signingIn by remember { mutableStateOf<String?>(null) }
   var pools by remember { mutableStateOf<List<ProviderAccounts>?>(null) }
   var reloads by remember { mutableIntStateOf(0) }
+  // Re-entering composition after Add Provider pops runs this again, so the list is never stale.
   LaunchedEffect(Unit) {
+    accounts.refresh()
     accountCall(Unit, snackbar, failed) { accounts.migrateAccounts() }
     reloads++
   }

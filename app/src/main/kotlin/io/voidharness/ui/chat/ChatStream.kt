@@ -1,6 +1,5 @@
 package io.voidharness.ui.chat
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.scrollBy
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -44,8 +42,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.findViewTreeCompositionContext
-import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -57,6 +53,7 @@ import io.voidharness.agent.text
 import io.voidharness.ui.components.LoadingPill
 import io.voidharness.ui.components.LucideIcon
 import io.voidharness.ui.components.MarkdownCache
+import io.voidharness.ui.components.VoidPlanet
 import io.voidharness.ui.theme.VoidTokens
 import io.voidharness.ui.theme.voidColors
 import kotlinx.coroutines.delay
@@ -75,9 +72,6 @@ private const val MAX_HOLD_MILLIS = 500L
 private const val BANNER_KEY = "void:banner"
 
 private val EMPTY_STATE_ICON_SIZE = 72.dp
-
-/** An adaptive icon's 108dp layer over the 72dp a launcher shows. */
-private const val LAUNCHER_MASK_SCALE = 1.5f
 
 /**
  * The chat stream: process banner, timeline items, the empty state and Paseo's scroll-to-bottom button.
@@ -402,7 +396,7 @@ private fun StreamItem(
   }
 }
 
-/** ᴠᴏɪᴅ x's mark over "Message ᴠᴏɪᴅ x to start", or a way to Providers when there is no model to use. */
+/** The drifting ᴠᴏɪᴅ rings over "Message ᴠᴏɪᴅ x to start", or a way to Providers when there is no model to use. */
 @Composable
 private fun EmptyState(noModel: Boolean, onOpenProviders: () -> Unit, modifier: Modifier) {
   Column(
@@ -410,21 +404,7 @@ private fun EmptyState(noModel: Boolean, onOpenProviders: () -> Unit, modifier: 
     horizontalAlignment = Alignment.CenterHorizontally,
     verticalArrangement = Arrangement.spacedBy(VoidTokens.Spacing.s12),
   ) {
-    // The launcher icon as on the home screen: the monochrome VOID mark on the black starfield. A
-    // launcher shows the middle 72dp of the 108dp foreground, so draw it 1.5x larger and clip.
-    Box(
-      modifier = Modifier
-        .size(EMPTY_STATE_ICON_SIZE)
-        .clip(CircleShape)
-        .background(colorResource(R.color.ic_void_background)),
-      contentAlignment = Alignment.Center,
-    ) {
-      Image(
-        painter = painterResource(R.drawable.ic_void_mark),
-        contentDescription = null,
-        modifier = Modifier.requiredSize(EMPTY_STATE_ICON_SIZE * LAUNCHER_MASK_SCALE),
-      )
-    }
+    VoidPlanet(size = EMPTY_STATE_ICON_SIZE)
     Text(
       text = stringResource(if (noModel) R.string.chat_no_model else R.string.chat_empty),
       color = voidColors.foregroundMuted,
