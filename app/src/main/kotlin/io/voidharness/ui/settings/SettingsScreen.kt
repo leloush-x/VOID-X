@@ -194,10 +194,6 @@ private fun AgentSection(graph: AppGraph, snackbar: SnackbarStackState, onOpenBa
 }
 
 /**
- * Pi's transcript notices, kept in its own settings so the next agent start picks them up. The switches start off
- * until Pi has answered, and a change that fails leaves the switch as it was.
- */
-/**
  * Runs `pi update --extensions` once confirmed, showing Pi's latest output while it runs and how it ended in a
  * snackbar, including when it ended while settings were closed.
  */
