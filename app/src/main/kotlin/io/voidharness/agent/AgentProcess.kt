@@ -660,16 +660,7 @@ internal class AgentProcess(
     val signal = exit?.opt("signal") as? String
     Log.w(TAG, "Pi stopped: exitRecord=${exit != null} code=$code signal=$signal")
     val stderr = exit?.optString("stderr").orEmpty()
-    // Pi's final void_exit carries its diagnostics as warnings; show them as quiet chat notices, capped so a noisy
-    // stderr cannot flood the chat. Blank and absent warnings behave as before. optString keeps a malformed warning
-    // from throwing here and skipping the exit banner.
-    exit?.optJSONArray("warnings")?.let { warnings ->
-      (0 until warnings.length())
-        .map { warnings.optString(it) }
-        .filter { it.isNotBlank() }
-        .take(MAX_EXIT_WARNINGS)
-        .forEach { timeline.addOwnNotice(it, NoticeLevel.Warning) }
-    }
+    showExitWarnings(exit, timeline)
     stateFlow.value = AgentProcessState.Exited(code, signal, stderr)
     forgetChannel()
     timeline.showExit(code, stderr)
@@ -898,9 +889,26 @@ internal class AgentProcess(
     const val PI_VERSION = "pi_version"
     const val RESYNC_TIMEOUT_MILLIS = 15_000L
     const val AUTO_RECONNECT_INTERVAL_MILLIS = 60_000L
+  }
+}
 
-    /** How many warnings from Pi's final `void_exit` become chat notices, so stderr cannot flood the chat. */
-    const val MAX_EXIT_WARNINGS = 4
+/** How many warnings from Pi's final `void_exit` become chat notices, so stderr cannot flood the chat. */
+private const val MAX_EXIT_WARNINGS = 4
+
+/**
+ * Pi reports configuration and session problems on stderr in RPC mode. Show each short warning once as a quiet chat
+ * notice; blank, absent or malformed warnings behave as before. Kept out of [AgentProcess], which is already at detekt's
+ * class-size limit.
+ */
+private fun showExitWarnings(exit: JSONObject?, timeline: ChatTimeline) {
+  val warnings = exit?.optJSONArray("warnings") ?: return
+  var shown = 0
+  for (index in 0 until warnings.length()) {
+    if (shown >= MAX_EXIT_WARNINGS) return
+    val text = warnings.optString(index)
+    if (text.isBlank()) continue
+    timeline.addOwnNotice(text, NoticeLevel.Warning)
+    shown++
   }
 }
 

@@ -12,22 +12,18 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.voidharness.AppGraph
 import io.voidharness.R
@@ -36,7 +32,6 @@ import io.voidharness.data.BundledExtension
 import io.voidharness.data.PiExtensionUpdate
 import io.voidharness.data.PiExtensionUpdateOutcome
 import io.voidharness.data.Preferences
-import io.voidharness.host.HostRejected
 import io.voidharness.ui.chat.ConfirmDialog
 import io.voidharness.ui.components.HeaderBar
 import io.voidharness.ui.components.IconButton28
@@ -50,18 +45,7 @@ import io.voidharness.ui.theme.ThemeSwatchRow
 import io.voidharness.ui.theme.VoidTokens
 import io.voidharness.ui.theme.themeState
 import io.voidharness.ui.theme.voidColors
-import java.io.IOException
 import java.security.MessageDigest
-import kotlinx.coroutines.launch
-
-/** Pi's transcript notice keys and the resources that name them, in the order shown. */
-private val NOTICE_SETTINGS =
-  listOf(
-    "cacheMisses" to R.string.settings_notice_cache_misses,
-    "cacheWarming" to R.string.settings_notice_cache_warming,
-    "compactionCosts" to R.string.settings_notice_compaction_costs,
-    "reasoningDrops" to R.string.settings_notice_reasoning_drops,
-  )
 
 /** Paseo-style settings: providers, agent, appearance, notifications, Wolfi OS, advanced and about cards under a header. */
 @Composable
@@ -213,52 +197,6 @@ private fun AgentSection(graph: AppGraph, snackbar: SnackbarStackState, onOpenBa
  * Pi's transcript notices, kept in its own settings so the next agent start picks them up. The switches start off
  * until Pi has answered, and a change that fails leaves the switch as it was.
  */
-@Composable
-private fun NoticeSettingsSection(graph: AppGraph, snackbar: SnackbarStackState) {
-  val scope = rememberCoroutineScope()
-  val failed = stringResource(R.string.provider_failed)
-  val showFailure = { scope.launch { snackbar.show(failed) } }
-  var values by remember { mutableStateOf<Map<String, Boolean>>(emptyMap()) }
-  LaunchedEffect(graph.hostClient) {
-    try {
-      values = graph.hostClient.noticeSettings()
-    } catch (_: IOException) {
-      showFailure()
-    } catch (_: HostRejected) {
-      showFailure()
-    }
-  }
-  SettingsSection(title = stringResource(R.string.settings_section_notices)) {
-    NOTICE_SETTINGS.forEachIndexed { index, (key, label) ->
-      if (index > 0) SettingsDivider()
-      val enabled = values[key] == true
-      SettingsRow(
-        title = stringResource(label),
-        modifier =
-          Modifier.toggleable(
-            value = enabled,
-            role = Role.Switch,
-            onValueChange = { on ->
-              scope.launch {
-                try {
-                  graph.hostClient.setNoticeSetting(key, on)
-                  values = values + (key to on)
-                } catch (_: IOException) {
-                  showFailure()
-                } catch (_: HostRejected) {
-                  showFailure()
-                }
-              }
-            },
-          ),
-      ) {
-        Switch(checked = enabled, onCheckedChange = null)
-      }
-    }
-  }
-  SettingsCaption(text = stringResource(R.string.settings_notices_caption))
-}
-
 /**
  * Runs `pi update --extensions` once confirmed, showing Pi's latest output while it runs and how it ended in a
  * snackbar, including when it ended while settings were closed.
