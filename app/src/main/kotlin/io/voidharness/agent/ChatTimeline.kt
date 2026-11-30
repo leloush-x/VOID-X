@@ -325,6 +325,18 @@ class ChatTimeline(
     }
   }
 
+  /**
+   * Adds a notice of ᴠᴏɪᴅ x's own whose [message] is text from Pi (shown verbatim), saved with the extensions' notices
+   * so it stays through the reload that follows.
+   */
+  fun addOwnNotice(message: String, level: NoticeLevel) {
+    synchronized(lock) {
+      append(SavedNotice(level, message, after = lastMessageAt, afterRun = runEnded))
+      saveNotices()
+      publish()
+    }
+  }
+
   /** Drops dialog [id] once it is answered, or once Pi stopped waiting on it; other dialogs stay queued. */
   fun dismissDialog(id: String) {
     synchronized(lock) {

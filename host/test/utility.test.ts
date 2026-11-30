@@ -1,8 +1,8 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { JsonObject } from "../src/framing.js";
-import { type Dirs, type HostRun, makeDirs, removeDirs, startHost } from "./harness.js";
+import { type Dirs, type HostRun, installRealPi, makeDirs, removeDirs, startHost } from "./harness.js";
 
 describe("utility mode", () => {
   let dirs: Dirs;
@@ -101,4 +101,68 @@ describe("utility mode", () => {
     expect(typeof failed?.code).toBe("string");
     expect(after?.type).toBe("void_result");
   });
+});
+
+describe("notices_settings operation", () => {
+  let dirs: Dirs;
+  let run: HostRun;
+  let nextId = 0;
+
+  beforeEach(async () => {
+    dirs = await makeDirs();
+    await installRealPi(dirs);
+    ({ run } = await startHost("utility", dirs));
+    await run.next();
+    run.send({ type: "void_request", params: {} });
+    await run.next(); // void_utility_ready
+  });
+
+  afterEach(async () => {
+    run.socket.destroy();
+    await removeDirs(dirs);
+  });
+
+  /** Sends one notices request and returns its answer. */
+  async function ask(params: JsonObject): Promise<JsonObject> {
+    const id = ++nextId;
+    run.send({ type: "void_utility_request", id, op: "notices_settings", params });
+    for (;;) {
+      const message = await run.next();
+      if (message === undefined) throw new Error("utility closed without answering notices_settings");
+      if (message.id === id) return message;
+    }
+  }
+
+  it("reports the four notices, off by default", async () => {
+    expect(await ask({})).toMatchObject({
+      ok: true,
+      data: { values: { cacheMisses: false, cacheWarming: false, compactionCosts: false, reasoningDrops: false } },
+    });
+  });
+
+  it("changes one notice and keeps the others", async () => {
+    expect(await ask({ key: "compactionCosts", value: true })).toMatchObject({
+      ok: true,
+      data: { values: { compactionCosts: true, cacheWarming: false } },
+    });
+    expect(await ask({ key: "reasoningDrops", value: true })).toMatchObject({
+      ok: true,
+      data: { values: { compactionCosts: true, reasoningDrops: true, cacheMisses: false } },
+    });
+    expect(JSON.parse(await readFile(path.join(dirs.configDir, "settings.json"), "utf8"))).toMatchObject({
+      notices: { compactionCosts: true, reasoningDrops: true },
+    });
+  }, 30_000);
+
+  it("refuses unknown keys and non-boolean values", async () => {
+    for (const params of [
+      { key: "nonsense", value: true },
+      { key: "cacheMisses", value: "yes" },
+      { key: "cacheMisses" },
+      { value: true },
+    ]) {
+      expect(await ask(params)).toMatchObject({ ok: false, code: "bad_params" });
+    }
+    expect(await ask({})).toMatchObject({ ok: true, data: { values: { cacheMisses: false } } });
+  }, 30_000);
 });

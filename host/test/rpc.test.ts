@@ -83,6 +83,13 @@ async function launchChat(dirs: Dirs, packageJson = PACKAGE_JSON, params: Record
   await run.exited;
 }
 
+/** Installs a fake Pi that prints [lines] to stderr before behaving like the usual fake Pi. */
+async function piWithStderr(dirs: Dirs, lines: string[]): Promise<void> {
+  const fakePi = path.join(import.meta.dirname, "fixtures/fake-pi.mjs");
+  const writes = lines.map((line) => `process.stderr.write(${JSON.stringify(`${line}\n`)});`).join("\n");
+  await writeFile(path.join(piDir(dirs), "dist/bundle/cli.js"), `${writes}\nawait import(${JSON.stringify(fakePi)});\n`);
+}
+
 /** Starts a chat with the named Void extensions and returns `web-search.json` as Pi then finds it, or null when absent. */
 async function webSearchConfigAfterLaunch(dirs: Dirs, extensions: string[]): Promise<string | null> {
   const voidExtensions = await Promise.all(extensions.map((name) => installedExtension(dirs, name)));
@@ -152,6 +159,37 @@ describe("rpc mode", () => {
     expect(exit).toMatchObject({ type: "void_exit", code: 3, signal: null });
     expect(exit?.stderr).toBe("fake-pi ready\nfake-pi stdin closed\n");
     expect(await run.next()).toBeUndefined();
+    expect(await run.exited).toBe(0);
+  });
+
+  it("surfaces distinct short Pi warning lines in void_exit.warnings", async () => {
+    const modelsWarning = "Warning: Invalid models.json: unexpected token at line 4";
+    const fallbackWarning = "Warning: Model claude-old not found; falling back to claude-new";
+    await piWithStderr(dirs, [modelsWarning, fallbackWarning, modelsWarning, `Warning: ${"x".repeat(600)}`]);
+    const { run } = await startHost("rpc", dirs);
+    await run.next();
+    run.send({ type: "void_request", params: { cwd: dirs.home, sessionPath: null, expectedVersion: PI_VERSION, packageJson: PACKAGE_JSON, voidExtensions: [] } });
+    expect(await run.next()).toMatchObject({ type: "ready" });
+    run.socket.end();
+    const exit = await run.next();
+    expect(exit).toMatchObject({ type: "void_exit", code: 0, signal: null });
+    expect(exit?.warnings).toEqual([modelsWarning, fallbackWarning]);
+    expect(exit?.stderr).toContain(modelsWarning);
+    expect(await run.exited).toBe(0);
+  });
+
+  it("keeps an ordinary Pi error in stderr without reporting it as a warning", async () => {
+    const error = "Error: could not read the session";
+    await piWithStderr(dirs, [error]);
+    const { run } = await startHost("rpc", dirs);
+    await run.next();
+    run.send({ type: "void_request", params: { cwd: dirs.home, sessionPath: null, expectedVersion: PI_VERSION, packageJson: PACKAGE_JSON, voidExtensions: [] } });
+    expect(await run.next()).toMatchObject({ type: "ready" });
+    run.socket.end();
+    const exit = await run.next();
+    expect(exit).toMatchObject({ type: "void_exit", code: 0, signal: null });
+    expect(exit?.stderr).toContain(error);
+    expect(exit?.warnings).toBeUndefined();
     expect(await run.exited).toBe(0);
   });
 

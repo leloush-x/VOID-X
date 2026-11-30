@@ -264,6 +264,21 @@ internal class HostClient(context: Context, private val foreground: Flow<Boolean
     utilityData("default_model", JSONObject().put("thinkingLevel", level), UTILITY_TIMEOUT_MILLIS)
   }
 
+  /** Pi's four transcript notice switches, by notice key. */
+  suspend fun noticeSettings(): Map<String, Boolean> {
+    val values = utilityData("notices_settings", JSONObject(), UTILITY_TIMEOUT_MILLIS).optJSONObject("values")
+    return NOTICE_KEYS.associateWith { values?.optBoolean(it) ?: false }
+  }
+
+  /** Shows or hides one kind of transcript notice in Pi's own settings. */
+  suspend fun setNoticeSetting(key: String, enabled: Boolean) {
+    utilityData(
+      "notices_settings",
+      JSONObject().put("key", key).put("value", enabled),
+      UTILITY_TIMEOUT_MILLIS,
+    )
+  }
+
   /** Writes [files] (name to bytes) into a new folder in Wolfi OS; returns their absolute paths in order. */
   suspend fun saveAttachments(files: List<Pair<String, ByteArray>>): List<String> {
     val encoder = Base64.getEncoder()
@@ -515,6 +530,8 @@ internal class HostClient(context: Context, private val foreground: Flow<Boolean
 
     /** How long the utility host stays up after the last question. */
     const val UTILITY_IDLE_MILLIS = 120_000L
+
+    private val NOTICE_KEYS = listOf("cacheMisses", "cacheWarming", "compactionCosts", "reasoningDrops")
 
     /** The time a question may take: loading Pi's own software is the slow part, and it is paid once per host. */
     const val UTILITY_TIMEOUT_MILLIS = 120_000L

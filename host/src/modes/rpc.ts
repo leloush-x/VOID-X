@@ -55,6 +55,23 @@ class TailBuffer {
   }
 }
 
+const WARNING_LINE = /^Warning:\s*\S/;
+/** A warning is one diagnostic line, never the stack or dump that might follow it. */
+const WARNING_MAX_LENGTH = 512;
+
+/** Distinct short warnings Pi printed to stderr, for the app to show once the chat ends. */
+function stderrWarnings(stderr: string): string[] {
+  const warnings: string[] = [];
+  const seen = new Set<string>();
+  for (const raw of stderr.split("\n")) {
+    const line = raw.trimEnd();
+    if (line.length > WARNING_MAX_LENGTH || !WARNING_LINE.test(line) || seen.has(line)) continue;
+    seen.add(line);
+    warnings.push(line);
+  }
+  return warnings;
+}
+
 /**
  * One timestamped line on the host's stderr. The app logs it once the host exits, so a
  * dropped connection can be traced to its side.
@@ -230,7 +247,9 @@ export async function rpc(ctx: ModeContext): Promise<void> {
     reported = true;
     note(`pi exited: code=${code} signal=${signal} socketWritable=${socket.writable}`);
     merger.end();
-    ctx.conn.send({ type: "void_exit", code, signal, stderr: stderr.text() });
+    const stderrText = stderr.text();
+    const warnings = stderrWarnings(stderrText);
+    ctx.conn.send({ type: "void_exit", code, signal, stderr: stderrText, ...(warnings.length > 0 ? { warnings } : {}) });
     ctx.conn.finish();
   };
   // `close` fires only after stdout and the channel ended, so the exit line follows everything Pi sent.

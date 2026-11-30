@@ -660,6 +660,16 @@ internal class AgentProcess(
     val signal = exit?.opt("signal") as? String
     Log.w(TAG, "Pi stopped: exitRecord=${exit != null} code=$code signal=$signal")
     val stderr = exit?.optString("stderr").orEmpty()
+    // Pi's final void_exit carries its diagnostics as warnings; show them as quiet chat notices, capped so a noisy
+    // stderr cannot flood the chat. Blank and absent warnings behave as before. optString keeps a malformed warning
+    // from throwing here and skipping the exit banner.
+    exit?.optJSONArray("warnings")?.let { warnings ->
+      (0 until warnings.length())
+        .map { warnings.optString(it) }
+        .filter { it.isNotBlank() }
+        .take(MAX_EXIT_WARNINGS)
+        .forEach { timeline.addOwnNotice(it, NoticeLevel.Warning) }
+    }
     stateFlow.value = AgentProcessState.Exited(code, signal, stderr)
     forgetChannel()
     timeline.showExit(code, stderr)
@@ -888,6 +898,9 @@ internal class AgentProcess(
     const val PI_VERSION = "pi_version"
     const val RESYNC_TIMEOUT_MILLIS = 15_000L
     const val AUTO_RECONNECT_INTERVAL_MILLIS = 60_000L
+
+    /** How many warnings from Pi's final `void_exit` become chat notices, so stderr cannot flood the chat. */
+    const val MAX_EXIT_WARNINGS = 4
   }
 }
 

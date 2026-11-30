@@ -47,6 +47,12 @@
     <string name="settings_update_extensions_done">Pi extensions updated</string>
     <string name="settings_config_folder">Config folder</string>
     <string name="settings_config_folder_unknown">Known once the runtime connects</string>
+    <string name="settings_section_notices">Agent notices</string>
+    <string name="settings_notice_cache_misses">Prompt cache misses</string>
+    <string name="settings_notice_cache_warming">Cache warming</string>
+    <string name="settings_notice_compaction_costs">Compaction costs</string>
+    <string name="settings_notice_reasoning_drops">Dropped reasoning</string>
+    <string name="settings_notices_caption">Small notices in the transcript about cache misses, cache warming, compaction costs and dropped reasoning.</string>
 
     <string name="backups_title">Backups</string>
     <string name="backups_create">Back up now</string>
