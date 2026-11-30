@@ -39,40 +39,42 @@
 
 | **ON DEVICE** | **NO CLOUD** | **YOUR MODEL** |
 | --- | --- | --- |
-| Agent, code, git and terminals run in Wolfi OS on the phone. | No laptop or server does the work for you. | Bring Claude, Gemini, Codex, Z.ai, Kimi or any OpenAI-compatible endpoint. |
+| Agent, code, git and terminals run in Wolfi OS on the phone. | No laptop or server does the work for you. | Bring Claude, Gemini, Codex, OpenRouter, NVIDIA NIM or any OpenAI-compatible endpoint. |
 
 ### The agent
 
 - **Runs on your phone.** Wolfi OS provides Bash, Git, Node.js and real packages (`apk add`) without root.
-- **Always-current runtime.** The app installs npm dependencies from the `latest` tag at setup, so it picks up new Pi models, provider fixes and security patches without a version bump in the app.
+- **Latest-tag runtime.** Setup and reinstall resolve npm dependencies with the `latest` tag rather than a fixed version, so Pi and its supporting packages pick up new models, provider fixes and security patches when the runtime is installed or reinstalled.
 - **Background work.** Lock the screen or switch apps: a foreground service keeps working chats, background tasks and terminal commands alive, with notifications when a chat finishes, fails or needs your answer.
 - **Pi diagnostics in chat.** Configuration and session warnings from Pi appear as quiet notices in the chat, not buried in logs.
 - **Transcript notices.** Settings → Agent notices exposes cache misses, cache warming, compaction costs and reasoning drops as four simple switches.
 
 ### Chat and composer
 
-- **Streamed native UI.** Markdown with code blocks, selectable message bubbles, tool rows and a composer with autocomplete, attachments and model chips.
+- **Streamed native UI.** Markdown with code blocks, selectable message bubbles, tool rows and a composer with slash-command autocomplete, @ mentions, photos/files, steering while busy, a context meter and a session-cost readout.
 - **Ask cards.** When the agent needs a decision, all choices are visible in a compact grid with explicit back/forward arrows and a Submit button on the last question.
 - **Message actions.** Edit a message you sent and resend it, resend it as it was, quote it, copy it, or delete it and everything after it.
 - **Catch Up.** Jump back to what changed while you were away.
-- **Subagents.** Parallel agent runs appear as capsules you can open, steer and stop.
+- **Subagents.** Parallel agent runs appear as capsules you can open, steer and stop, with a list, a detail sheet and full read-only/nested transcripts.
+- **Inbox and notifications.** An "Other chats" pill summarises finished, failed, stopped and needs-you chats; separate notification channels cover work, finished chats and questions.
+- **Archive and split screen.** Search and restore archived chats, read their transcripts, and open two panes side by side on larger screens.
 
 ### Models and providers
 
-- **Provider manager.** Sign in to Claude, OpenAI Codex, Gemini, Z.ai Coding Plan and Kimi, or add any OpenAI-compatible endpoint with an API key.
-- **Model manager.** Open a provider to see every model it offers, split into free and paid sections, with search over names and ids. A small refresh orb re-checks the endpoint: it spins while working, turns green on success and returns to rest.
-- **Latest Pi catalogue.** New GPT, Gemini, Claude, Qwen and other model ids appear from Pi's catalogue; retired ids fall back with a warning instead of failing silently.
+- **Provider manager.** Under **Settings → Models → Providers**: sign in to Claude, OpenAI, Gemini, Z.ai or Kimi, use OpenRouter or NVIDIA NIM, or add an OpenAI-compatible endpoint with an API key. Multiple keys per provider can be stored with rotation strategies.
+- **Model manager.** Open a provider to see every model it offers in a **Free** section and an **All models** section, with search over names and ids. A small refresh orb re-checks the endpoint: it spins while working, turns green on success and returns to rest.
+- **Latest Pi catalogue.** New GPT, Gemini, Claude, Qwen and other model ids come from Pi's catalogue. The model editor lets you adjust images, thinking levels, context window, output limit and costs.
 
 ### Extensions and workbench
 
-- **Extension control centre.** Settings → Extensions → More extensions opens a floating panel listing installed Pi packages. Toggle bundled extensions, refresh the package list, and remove installed packages with confirmation.
-- **Real workbench.** Review git diffs, browse files with tree-sitter highlighting, inspect commits and open terminals inside the app.
-- **Media viewer.** Open images and files from the chat.
-- **Backups.** Save and restore Pi's configuration from Settings → Backups.
+- **Extension control centre.** Under **Settings → ᴠᴏɪᴅ x extensions**, toggle the five bundled extensions, install a Pi package, update Pi extensions, or tap **More extensions** for a floating panel that lists installed packages and removes them after confirmation.
+- **Real workbench.** Workspace tabs open the file explorer, git changes and commits, and terminals. Files use tree-sitter highlighting; git changes include a trust check before running git in a repository.
+- **Media viewer.** Inspect images and files full-screen, zoom, draw on an image, add an annotated bitmap to the prompt, toggle rendered/source markdown and follow link previews.
+- **Backups.** Under **Settings → Agent → Backups**: back up now, restore or delete. A backup holds Pi's configuration and sign-ins, and restore also merges chats. With storage access, backups live in `Download/void-harness/backup`.
 
 ### Personalisation
 
-- **Curated themes.** Seven contrast-verified palettes with a live preview, including a true black AMOLED theme and a system-following mode.
+- **Curated themes.** Six palette families with live preview, each available in Light, Dark, AMOLED and System modes — including a true black AMOLED option.
 - **Modern setup.** A guided wizard with a VOID brand mark, segmented progress and pill-shaped actions. It installs Wolfi OS and Pi for you.
 
 <p align="center"><img src="docs/assets/void-divider.svg" alt="" width="260"></p>
@@ -93,7 +95,7 @@ Android will ask you to allow installs from your browser or file manager the fir
 2. Check the file name ends in `.apk`, not `.apk.txt` or `.apk.zip`.
 3. If another Fang Harness build is installed from a different signing key, uninstall it first (export your data first), then install this APK.
 
-The full guide is in [docs/get-started.md](docs/get-started.md).
+`docs/` contains additional guides; if a guide still uses the old Fang Harness names, this README and the app's own strings are authoritative.
 
 ### Build from source
 
@@ -103,9 +105,9 @@ cd fang-harness
 ./gradlew :app:installDebug
 ```
 
-`installDebug` installs on the connected device or emulator; `./gradlew :app:assembleDebug` only builds an APK. The debug build is **ᴠᴏɪᴅ x Dev** (`void.harness.io.debug`) and installs beside a release with separate app data.
+`installDebug` installs on the connected device or emulator; `./gradlew :app:assembleDebug` only builds an APK. The debug build uses `void.harness.io.debug` and installs beside a release with separate app data.
 
-You need JDK 17+, Android SDK (API 37, NDK `30.0.16248370`, CMake `4.1.2`), Node.js 22.19+ and pnpm. Set `ANDROID_HOME` or `sdk.dir` in `local.properties`.
+You need a Gradle Java toolchain of **26** (compile target 21), Android SDK API 37 with build-tools `37.0.0`, NDK `30.0.16248370` and CMake `4.1.2`, plus Node.js **24** and pnpm **12.14.0**. Set `ANDROID_HOME` or `sdk.dir` in `local.properties`.
 
 <p align="center"><img src="docs/assets/void-divider.svg" alt="" width="260"></p>
 
@@ -113,7 +115,7 @@ You need JDK 17+, Android SDK (API 37, NDK `30.0.16248370`, CMake `4.1.2`), Node
 
 1. Open ᴠᴏɪᴅ x and tap **Get started**.
 2. Let setup unpack Wolfi OS and install Pi. It takes a few minutes and explains each permission it asks for.
-3. Open **Settings → Providers**, sign in to a provider or add an OpenAI-compatible endpoint, then pick a model in the chat composer.
+3. Open **Settings → Models → Providers**, sign in to a provider or add an OpenAI-compatible endpoint, then pick a model in the chat composer.
 4. Start a chat. Ask the agent to inspect a folder, change code or run a command; it works on the phone.
 
 You can return to setup any time from **Settings → Permissions**.
@@ -122,19 +124,19 @@ You can return to setup any time from **Settings → Permissions**.
 
 | I want to… | Where |
 | --- | --- |
-| Change model or thinking level | The chips above the composer, or **Settings → Providers** for the full model list |
-| Add or remove an extension | **Settings → Extensions → More extensions** |
+| Change model or thinking level | The chips above the composer, or **Settings → Models → Providers** for the full model list |
+| Add or remove an extension | **Settings → ᴠᴏɪᴅ x extensions → More extensions** |
 | Change theme | **Settings → Appearance** — pick a palette and watch the preview |
 | Work on a different folder | The workspace/chat header, or add a workspace from the sidebar |
 | See what changed while away | **Catch Up** |
-| Check or restore a backup | **Settings → Backups** |
-| Inspect files, git diffs and commits | The workbench tabs above the composer |
-| Open a terminal | The terminal tab in a workspace |
+| Check or restore a backup | **Settings → Agent → Backups** |
+| Inspect files, git diffs and commits | The workspace tab-count button, then the Files / Changes / Commits tabs |
+| Open a terminal | The workspace tab-count button, then **New terminal** |
 | Read open-source licenses | **Settings → About → Open-source licenses** |
 
 ### Tips
 
-- Tap a model section header to expand or collapse it. Search filters both free and paid models.
+- Tap a model section header to expand or collapse it. Search filters both the Free and All models sections.
 - The refresh orb next to a provider's model list re-checks the endpoint; green means the list was fetched successfully.
 - On an ask card, pick choices and use the arrows to move between questions; the last page uses **Submit**.
 - In Settings → Agent notices, enable only the notices you want to see in a chat.
