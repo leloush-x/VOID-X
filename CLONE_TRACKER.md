@@ -12,7 +12,7 @@ Base: origin/main 6bc5c3c (v0.1.28). Kit: /root/storage/shared/Download/fang-har
 - [x] Done: 0.55s finale, glow 1.25→0.60, one-shot via finaleSpent (no re-flash on unfreeze)
 - [x] Failed: mixB=(1,1), red MUTED_RIM, glow 0 (review fix), muted plate
 - [x] Done keeps all-green dots (userTint→agent on DONE, review fix)
-- [x] API<33 pot fallback, LocalOrbsFrozen freeze, ambient size preserved
+- [x] API<33 themed VOID ring fallback, LocalOrbsFrozen freeze, ambient size preserved
 
 ## Stage B — Ask square bulge — DONE (in 695ceff)
 - [x] Collapsed 44dp square bulge at composer top with count, accent/failure tint

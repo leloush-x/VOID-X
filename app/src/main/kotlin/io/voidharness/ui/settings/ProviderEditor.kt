@@ -32,7 +32,7 @@ import io.voidharness.R
 import io.voidharness.appGraph
 import io.voidharness.data.AccountRepository
 import io.voidharness.host.ProviderConfig
-import io.voidharness.ui.components.SimmeringPot
+import io.voidharness.ui.components.VoidRing
 import io.voidharness.ui.theme.VoidTokens
 import io.voidharness.ui.theme.voidColors
 import kotlinx.coroutines.launch
@@ -64,7 +64,7 @@ internal fun ProviderEditorScreen(
   ) {
     if (loading) {
       Box(modifier = Modifier.fillMaxWidth().padding(top = VoidTokens.Spacing.s48), Alignment.Center) {
-        SimmeringPot(size = VoidTokens.IconSize.lg)
+        VoidRing(size = VoidTokens.IconSize.lg, contentDescription = stringResource(R.string.chat_loading))
       }
       return@SettingsPage
     }
@@ -224,7 +224,14 @@ private fun ProviderActions(form: ProviderForm, onSave: () -> Unit, onRemove: ()
   val colors = voidColors
   form.formError?.let { ErrorPanel(title = null, message = it) }
   Button(onClick = onSave, modifier = Modifier.fillMaxWidth(), enabled = form.canSave) {
-    if (form.saving) SimmeringPot(tint = colors.accentForeground) else Text(stringResource(R.string.provider_save))
+    if (form.saving) {
+      VoidRing(
+        tint = colors.accentForeground,
+        contentDescription = stringResource(R.string.chat_loading),
+      )
+    } else {
+      Text(stringResource(R.string.provider_save))
+    }
   }
   if (form.editing) {
     TextButton(

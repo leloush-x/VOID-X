@@ -44,9 +44,9 @@ import io.voidharness.ui.chat.ToolCallSheet
 import io.voidharness.ui.components.HeaderBar
 import io.voidharness.ui.components.IconButton28
 import io.voidharness.ui.components.LucideIcon
-import io.voidharness.ui.components.SimmeringPot
 import io.voidharness.ui.components.SnackbarStack
 import io.voidharness.ui.components.SnackbarStackState
+import io.voidharness.ui.components.VoidRing
 import io.voidharness.ui.sidebar.tildePath
 import io.voidharness.ui.theme.VoidTokens
 import io.voidharness.ui.theme.voidColors
@@ -190,7 +190,9 @@ private fun TranscriptHeader(
 private fun TranscriptBody(transcript: Transcript, onRetry: () -> Unit, onOpenTool: (String) -> Unit) {
   val colors = voidColors
   when (transcript) {
-    Transcript.Loading -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { SimmeringPot() }
+    Transcript.Loading -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+      VoidRing(contentDescription = stringResource(R.string.chat_loading))
+    }
 
     is Transcript.Failed -> Column(
       modifier = Modifier.fillMaxSize().padding(VoidTokens.Spacing.s24),

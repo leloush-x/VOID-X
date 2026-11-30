@@ -109,7 +109,7 @@ class AgentService : Service() {
       val open =
         PendingIntent.getActivity(context, 20, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
       val builder = Notification.Builder(context, CHANNEL)
-        .setSmallIcon(R.drawable.ic_launcher_foreground)
+        .setSmallIcon(R.drawable.ic_void_mark)
         .setContentIntent(open)
         .setOngoing(true)
       if (terminalsOnly) {

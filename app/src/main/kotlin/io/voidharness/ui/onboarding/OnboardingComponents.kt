@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.voidharness.R
 import io.voidharness.ui.components.LucideIcon
-import io.voidharness.ui.components.SimmeringPot
+import io.voidharness.ui.components.VoidRing
 import io.voidharness.ui.theme.VoidTokens
 import io.voidharness.ui.theme.voidColors
 
@@ -152,7 +152,7 @@ private fun StatusBadge(number: Int, status: StepStatus) {
         tint = content,
       )
 
-      StepStatus.Running -> SimmeringPot(size = VoidTokens.IconSize.md, tint = content)
+      StepStatus.Running -> VoidRing(size = VoidTokens.IconSize.md, tint = content)
 
       StepStatus.Failed -> LucideIcon(
         icon = R.drawable.ic_lucide_circle_alert,
@@ -177,7 +177,7 @@ internal fun StepText(text: String, modifier: Modifier = Modifier, color: Color 
   )
 }
 
-/** A simmering pot beside what ᴠᴏɪᴅ x is waiting for. */
+/** A VOID ring beside what ᴠᴏɪᴅ x is waiting for. */
 @Composable
 internal fun WaitingRow(text: String, modifier: Modifier = Modifier) {
   Row(
@@ -185,7 +185,7 @@ internal fun WaitingRow(text: String, modifier: Modifier = Modifier) {
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(VoidTokens.Spacing.s8),
   ) {
-    SimmeringPot(size = VoidTokens.IconSize.lg, tint = voidColors.foreground)
+    VoidRing(size = VoidTokens.IconSize.lg, tint = voidColors.foreground)
     Text(text = text, color = voidColors.foreground, fontSize = VoidTokens.FontSize.meta)
   }
 }

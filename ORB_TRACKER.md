@@ -17,10 +17,10 @@ Start: 0c5b1df (v0.1.27). Kit: /root/storage/shared/Download/fang-harness/rea-te
 
 ## Stage 1 — orb identity — DONE (CI green in 458639e)
 - [x] FangOrb: moods, cyan/green, 3.8 s breath, frame read inside Canvas only
-- [x] API 29–32 fallback keeps SimmeringPot pulse
+- [x] API 29–32 fallback uses a themed VOID ring
 - [x] FangTheme → shader tints (blend `fangColors.accent`/`dotSuccess` into kit cyan/green)
-- [x] 36 SimmeringPot sites classified; working sites → orb, generic progress keeps pot
-- [x] LocalOrbsFrozen: freeze orb + pot while a side panel covers the chat
+- [x] All loading indicators use the themed VOID ring (the AGSL orb still handles API 33+ composer states)
+- [x] LocalOrbsFrozen: freeze orb + ring while a side panel covers the chat
 - [x] Dynamic placing: ambient orbSize scale + slow gaze drift; settings persisted in Preferences
 
 ## Stage 2 — chat states — PARTIAL (deliberate skips)

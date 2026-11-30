@@ -54,9 +54,9 @@ import io.voidharness.ui.components.IconButton28
 import io.voidharness.ui.components.LucideIcon
 import io.voidharness.ui.components.SearchField
 import io.voidharness.ui.components.SheetRow
-import io.voidharness.ui.components.SimmeringPot
 import io.voidharness.ui.components.SnackbarStack
 import io.voidharness.ui.components.SnackbarStackState
+import io.voidharness.ui.components.VoidRing
 import io.voidharness.ui.components.VoidSheet
 import io.voidharness.ui.sidebar.tildePath
 import io.voidharness.ui.theme.VoidTokens
@@ -217,7 +217,10 @@ private fun ArchiveList(
   val loaded by LocalContext.current.appGraph.sessionRepository.loaded.collectAsStateWithLifecycle()
   Box(modifier = modifier) {
     when {
-      archiveEmpty && !loaded -> SimmeringPot(modifier = Modifier.align(Alignment.Center))
+      archiveEmpty && !loaded -> VoidRing(
+        modifier = Modifier.align(Alignment.Center),
+        contentDescription = stringResource(R.string.chat_loading),
+      )
 
       shown.isEmpty() -> Text(
         text = stringResource(if (archiveEmpty) R.string.archive_empty else R.string.archive_no_matches),

@@ -54,8 +54,8 @@ import io.voidharness.ui.chat.ConfirmDialog
 import io.voidharness.ui.components.IconButton28
 import io.voidharness.ui.components.LucideIcon
 import io.voidharness.ui.components.SheetRow
-import io.voidharness.ui.components.SimmeringPot
 import io.voidharness.ui.components.SwipeAway
+import io.voidharness.ui.components.VoidRing
 import io.voidharness.ui.components.VoidSheet
 import io.voidharness.ui.theme.VoidTokens
 import io.voidharness.ui.theme.voidColors
@@ -376,7 +376,7 @@ private fun anyWorking(processes: List<AgentProcess>): Boolean {
 }
 
 /**
- * A workspace's row: its folder (the simmering pot while Pi works in one of its chats) and name, highlighted while
+ * A workspace's row: its folder (a VOID ring while Pi works in one of its chats) and name, highlighted while
  * the sidebar's pane shows one of its chats or tabs, with its actions and New chat. Tapping it shows the workspace;
  * long-press opens its actions.
  */
@@ -411,7 +411,7 @@ private fun WorkspaceRow(
   ) {
     Box(modifier = Modifier.size(VoidTokens.IconSize.lg), contentAlignment = Alignment.Center) {
       if (working) {
-        SimmeringPot(size = VoidTokens.IconSize.lg)
+        VoidRing(size = VoidTokens.IconSize.lg)
       } else {
         LucideIcon(
           icon = R.drawable.ic_lucide_folder,

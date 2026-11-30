@@ -17,7 +17,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.voidharness.AppGraph
 import io.voidharness.R
 import io.voidharness.host.HostRejected
-import io.voidharness.ui.components.SimmeringPot
+import io.voidharness.ui.components.VoidRing
 import io.voidharness.ui.theme.VoidTokens
 import io.voidharness.ui.theme.voidColors
 import java.io.IOException
@@ -101,7 +101,7 @@ private fun ReinstallRow(
     enabled = !installing,
     onClick = onReinstall,
   ) {
-    if (installing) SimmeringPot()
+    if (installing) VoidRing()
   }
   if (installing && progressLine != null) {
     Text(

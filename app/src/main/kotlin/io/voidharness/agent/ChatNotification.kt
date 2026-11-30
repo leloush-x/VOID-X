@@ -55,7 +55,7 @@ internal object ChatNotification {
       .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
     process.sessionFile.value?.let { open.putExtra(EXTRA_CWD, process.cwd).putExtra(EXTRA_SESSION, it) }
     return Notification.Builder(context, channel)
-      .setSmallIcon(R.drawable.ic_launcher_foreground)
+      .setSmallIcon(R.drawable.ic_void_mark)
       .setSubText(listOfNotNull(project, model).joinToString(context.getString(R.string.separator_dot)))
       .setContentIntent(
         PendingIntent.getActivity(

@@ -35,8 +35,8 @@ import io.voidharness.host.HostRejected
 import io.voidharness.ui.chat.ConfirmDialog
 import io.voidharness.ui.components.IconButton28
 import io.voidharness.ui.components.LucideIcon
-import io.voidharness.ui.components.SimmeringPot
 import io.voidharness.ui.components.SnackbarStackState
+import io.voidharness.ui.components.VoidRing
 import io.voidharness.ui.theme.VoidTokens
 import io.voidharness.ui.theme.voidColors
 import java.io.IOException
@@ -157,7 +157,7 @@ private fun LazyListScope.installedRows(
         },
       ) {
         if (removing == source) {
-          SimmeringPot()
+          VoidRing()
         } else {
           IconButton28(
             icon = R.drawable.ic_lucide_trash_2,
@@ -179,7 +179,7 @@ private fun PaddingLine(text: String, busy: Boolean) {
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(VoidTokens.Spacing.s8),
   ) {
-    if (busy) SimmeringPot()
+    if (busy) VoidRing()
     Text(text = text, color = voidColors.foregroundMuted, fontSize = VoidTokens.FontSize.sm)
   }
 }

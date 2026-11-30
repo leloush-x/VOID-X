@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.sp
 import io.voidharness.R
 import io.voidharness.appGraph
 import io.voidharness.ui.auth.LoginSheet
-import io.voidharness.ui.components.SimmeringPot
+import io.voidharness.ui.components.VoidRing
 import io.voidharness.ui.theme.VoidTokens
 import io.voidharness.ui.theme.voidColors
 
@@ -229,7 +229,7 @@ private fun StepPage(spec: StepSpec, onContinue: () -> Unit, onSkip: () -> Unit)
 }
 
 /**
- * The runtime install simmers while it runs; the rest show
+ * The runtime install turns the VOID ring while it runs; the rest show
  * their icon.
  */
 @Composable
@@ -237,7 +237,7 @@ private fun StepIllustration(spec: StepSpec) {
   val done = spec.status == StepStatus.Done
   when {
     spec.step == SetupStep.Runtime && spec.status == StepStatus.Running ->
-      SimmeringPot(size = POT_SIZE, tint = voidColors.foreground)
+      VoidRing(size = RING_SIZE, tint = voidColors.foreground)
 
     else -> IconTile(icon = spec.icon, done = done)
   }
@@ -257,5 +257,5 @@ private val HistorySaver = listSaver<SnapshotStateList<String>, String>(
 
 private const val WELCOME = OnboardingState.WELCOME
 private const val DONE = "done"
-private val POT_SIZE = 112.dp
+private val RING_SIZE = 112.dp
 private val NOTE_LINE_HEIGHT = 19.sp

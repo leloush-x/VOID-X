@@ -27,7 +27,7 @@ import io.voidharness.R
 import io.voidharness.appGraph
 import io.voidharness.host.ModelConfig
 import io.voidharness.ui.components.IconButton28
-import io.voidharness.ui.components.SimmeringPot
+import io.voidharness.ui.components.VoidRing
 import io.voidharness.ui.theme.VoidTokens
 import io.voidharness.ui.theme.voidColors
 import java.math.BigDecimal
@@ -206,7 +206,7 @@ private fun CustomModelField(input: CustomModelInput, onAdd: () -> Unit) {
         singleLine = true,
       )
       if (input.adding) {
-        SimmeringPot()
+        VoidRing()
       } else {
         IconButton28(
           icon = R.drawable.ic_lucide_plus,

@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import io.voidharness.R
 import io.voidharness.ui.components.LucideIcon
-import io.voidharness.ui.components.SimmeringPot
+import io.voidharness.ui.components.VoidRing
 import io.voidharness.ui.theme.VoidTokens
 import io.voidharness.ui.theme.voidColors
 
@@ -78,7 +78,7 @@ private fun ConnectionStatusRow(form: ProviderForm, onCheck: () -> Unit) {
   ) {
     Box(modifier = Modifier.size(VoidTokens.IconSize.lg), contentAlignment = Alignment.Center) {
       when (check) {
-        is ConnectionCheck.Checking -> SimmeringPot()
+        is ConnectionCheck.Checking -> VoidRing()
         is ConnectionCheck.Ok -> StatusIcon(R.drawable.ic_lucide_circle_check, colors.dotSuccess)
         is ConnectionCheck.Failed -> StatusIcon(R.drawable.ic_lucide_circle_x, colors.destructive)
         ConnectionCheck.Idle -> StatusIcon(R.drawable.ic_lucide_circle, colors.foregroundExtraMuted)

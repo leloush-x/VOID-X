@@ -39,8 +39,8 @@ import io.voidharness.ui.chat.extensionStatusLine
 import io.voidharness.ui.components.IconButton28
 import io.voidharness.ui.components.LucideIcon
 import io.voidharness.ui.components.PanningText
-import io.voidharness.ui.components.SimmeringPot
 import io.voidharness.ui.components.StatusDot
+import io.voidharness.ui.components.VoidRing
 import io.voidharness.ui.files.fileIcon
 import io.voidharness.ui.terminal.terminalTitle
 import io.voidharness.ui.theme.VoidTokens
@@ -220,14 +220,14 @@ internal fun sessionTitle(session: SessionInfo): String = session.name?.takeIf {
   ?: session.firstMessage.takeIf { it.isNotBlank() }
   ?: stringResource(R.string.shell_session_untitled)
 
-/** The simmering pot while the chat works, a danger dot after Pi exited with a failure, otherwise [IdleMark]. */
+/** A VOID ring while the chat works, a danger dot after Pi exited with a failure, otherwise [IdleMark]. */
 @Composable
 private fun ActivityMark(process: AgentProcess) {
   val working by process.working.collectAsStateWithLifecycle()
   val state by process.state.collectAsStateWithLifecycle()
   val crashed = (state as? AgentProcessState.Exited)?.code.let { it != null && it != 0 }
   when {
-    working -> SimmeringPot()
+    working -> VoidRing()
     crashed -> StatusDot(voidColors.dotDanger)
     else -> IdleMark()
   }

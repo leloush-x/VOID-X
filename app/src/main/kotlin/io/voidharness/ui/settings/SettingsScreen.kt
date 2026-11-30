@@ -40,9 +40,9 @@ import io.voidharness.ui.chat.ConfirmDialog
 import io.voidharness.ui.components.HeaderBar
 import io.voidharness.ui.components.IconButton28
 import io.voidharness.ui.components.LucideIcon
-import io.voidharness.ui.components.SimmeringPot
 import io.voidharness.ui.components.SnackbarStack
 import io.voidharness.ui.components.SnackbarStackState
+import io.voidharness.ui.components.VoidRing
 import io.voidharness.ui.theme.ThemeMode
 import io.voidharness.ui.theme.ThemePreview
 import io.voidharness.ui.theme.ThemeSwatchRow
@@ -227,7 +227,7 @@ private fun UpdateExtensionsRow(update: PiExtensionUpdate, snackbar: SnackbarSta
     enabled = !running,
     onClick = { confirming = true },
   ) {
-    if (running) SimmeringPot()
+    if (running) VoidRing()
   }
   if (confirming) {
     ConfirmDialog(

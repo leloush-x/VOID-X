@@ -1,12 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#FF000000</color>
     <!-- The VOID icon's black starfield background. -->
     <color name="ic_void_background">#FF000000</color>
-    <color name="ic_launcher_background_clay">#F5E2D3</color>
-    <color name="ic_launcher_background_cobalt">#161C33</color>
-    <color name="ic_launcher_background_stone">#2A2B30</color>
-    <color name="ic_launcher_background_obsidian">#121214</color>
     <color name="window_background">#F6F7FB</color>
     <!-- The AMOLED theme opens on black, whatever the system says. -->
     <color name="window_background_amoled">#000000</color>

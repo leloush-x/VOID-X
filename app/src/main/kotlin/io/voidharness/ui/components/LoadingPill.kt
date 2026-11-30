@@ -13,7 +13,7 @@ import androidx.compose.ui.draw.clip
 import io.voidharness.ui.theme.VoidTokens
 import io.voidharness.ui.theme.voidColors
 
-/** A pot and [text] in a pill, pinned over other content while something loads. */
+/** A VOID ring and [text] in a pill, pinned over other content while something loads. */
 @Composable
 internal fun LoadingPill(text: String, modifier: Modifier = Modifier) {
   Row(
@@ -24,7 +24,7 @@ internal fun LoadingPill(text: String, modifier: Modifier = Modifier) {
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(VoidTokens.Spacing.s8),
   ) {
-    SimmeringPot(size = VoidTokens.IconSize.sm)
+    VoidRing(size = VoidTokens.IconSize.sm)
     Text(text = text, color = voidColors.foregroundMuted, fontSize = VoidTokens.FontSize.meta)
   }
 }

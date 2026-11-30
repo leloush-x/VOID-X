@@ -19,7 +19,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.voidharness.R
 import io.voidharness.ui.components.LucideIcon
-import io.voidharness.ui.components.SimmeringPot
+import io.voidharness.ui.components.VoidRing
 import io.voidharness.ui.theme.VoidTokens
 import io.voidharness.ui.theme.voidColors
 
@@ -106,7 +106,7 @@ private fun Searching() {
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(VoidTokens.Spacing.s8),
   ) {
-    SimmeringPot()
+    VoidRing()
     Text(
       text = stringResource(R.string.shell_browse_searching),
       color = voidColors.foregroundMuted,

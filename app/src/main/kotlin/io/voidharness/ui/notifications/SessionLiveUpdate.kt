@@ -14,7 +14,7 @@ import io.voidharness.R
 internal object SessionLiveUpdate {
   fun build(context: Context, channelId: String, title: String, text: String?, open: PendingIntent): Notification =
     NotificationCompat.Builder(context, channelId)
-      .setSmallIcon(R.drawable.ic_launcher_foreground)
+      .setSmallIcon(R.drawable.ic_void_mark)
       .setContentTitle(title)
       .setContentText(text)
       .setContentIntent(open)

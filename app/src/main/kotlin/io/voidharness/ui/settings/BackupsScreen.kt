@@ -30,8 +30,8 @@ import io.voidharness.host.Backups
 import io.voidharness.host.HostRejected
 import io.voidharness.ui.chat.ConfirmDialog
 import io.voidharness.ui.components.IconButton28
-import io.voidharness.ui.components.SimmeringPot
 import io.voidharness.ui.components.SnackbarStackState
+import io.voidharness.ui.components.VoidRing
 import io.voidharness.ui.theme.VoidTokens
 import io.voidharness.ui.theme.voidColors
 import java.io.IOException
@@ -155,7 +155,7 @@ private fun TaskSection(task: BackupTask?, list: BackupList, onCreate: () -> Uni
       enabled = task == null,
       onClick = onCreate,
     ) {
-      if (task is BackupTask.Creating) SimmeringPot()
+      if (task is BackupTask.Creating) VoidRing()
     }
     if (task is BackupTask.Restoring) {
       val backup = (list as? BackupList.Loaded)?.backups?.backups?.find { it.name == task.name }
@@ -163,7 +163,7 @@ private fun TaskSection(task: BackupTask?, list: BackupList, onCreate: () -> Uni
       SettingsRow(
         title = stringResource(R.string.backups_restoring, backup?.let { backupTime(context, it) } ?: task.name),
       ) {
-        SimmeringPot()
+        VoidRing()
       }
     }
     task?.progress?.let { line ->
@@ -190,7 +190,7 @@ private fun SavedSection(
 ) {
   SettingsSection(title = stringResource(R.string.backups_saved)) {
     when (list) {
-      BackupList.Loading -> SettingsRow(title = stringResource(R.string.backups_loading)) { SimmeringPot() }
+      BackupList.Loading -> SettingsRow(title = stringResource(R.string.backups_loading)) { VoidRing() }
 
       is BackupList.Failed -> SettingsRow(
         title = list.message ?: failed,

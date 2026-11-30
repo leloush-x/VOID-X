@@ -25,9 +25,9 @@ import io.voidharness.data.AccountRepository
 import io.voidharness.host.HostRejected
 import io.voidharness.ui.auth.LoginSheet
 import io.voidharness.ui.auth.ProviderLogo
-import io.voidharness.ui.components.SimmeringPot
 import io.voidharness.ui.components.SnackbarStackState
 import io.voidharness.ui.components.StatusDot
+import io.voidharness.ui.components.VoidRing
 import io.voidharness.ui.theme.VoidTokens
 import io.voidharness.ui.theme.voidColors
 import java.io.IOException
@@ -137,7 +137,7 @@ private fun SubscriptionModels(
   form.formError?.let { SettingsCaption(text = it, color = voidColors.destructive) }
   Button(onClick = onSave, modifier = Modifier.fillMaxWidth(), enabled = form.canSave) {
     if (form.saving) {
-      SimmeringPot(tint = voidColors.accentForeground)
+      VoidRing(tint = voidColors.accentForeground, contentDescription = stringResource(R.string.chat_loading))
     } else {
       Text(stringResource(R.string.provider_save))
     }
@@ -163,7 +163,7 @@ private suspend fun signOut(accounts: AccountRepository, id: String, fallbackErr
 }
 
 /**
- * The loading pot while [loading], the signed-in badge, or a sign-in button; nothing when status is
+ * The loading ring while [loading], the signed-in badge, or a sign-in button; nothing when status is
  * unknown. An API-key provider shows its key as saved and offers to add one instead.
  */
 @Composable
@@ -171,7 +171,7 @@ private fun SubscriptionStatus(loading: Boolean, signedIn: Boolean?, usesApiKey:
   val signedInLabel = stringResource(if (usesApiKey) R.string.settings_key_saved else R.string.settings_signed_in)
   val signInLabel = stringResource(if (usesApiKey) R.string.settings_add_key else R.string.settings_sign_in)
   when {
-    loading -> SimmeringPot()
+    loading -> VoidRing(contentDescription = stringResource(R.string.chat_loading))
     signedIn == true -> SignedInBadge(signedInLabel)
     signedIn == false -> SmallButton(label = signInLabel, onClick = onSignIn)
   }

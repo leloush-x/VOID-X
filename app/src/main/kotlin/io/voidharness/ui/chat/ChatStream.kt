@@ -410,17 +410,17 @@ private fun EmptyState(noModel: Boolean, onOpenProviders: () -> Unit, modifier: 
     horizontalAlignment = Alignment.CenterHorizontally,
     verticalArrangement = Arrangement.spacedBy(VoidTokens.Spacing.s12),
   ) {
-    // The launcher icon as on the home screen: its multi-colour mark on the cream background. A
+    // The launcher icon as on the home screen: the monochrome VOID mark on the black starfield. A
     // launcher shows the middle 72dp of the 108dp foreground, so draw it 1.5x larger and clip.
     Box(
       modifier = Modifier
         .size(EMPTY_STATE_ICON_SIZE)
         .clip(CircleShape)
-        .background(colorResource(R.color.ic_launcher_background)),
+        .background(colorResource(R.color.ic_void_background)),
       contentAlignment = Alignment.Center,
     ) {
       Image(
-        painter = painterResource(R.drawable.ic_launcher_foreground),
+        painter = painterResource(R.drawable.ic_void_mark),
         contentDescription = null,
         modifier = Modifier.requiredSize(EMPTY_STATE_ICON_SIZE * LAUNCHER_MASK_SCALE),
       )

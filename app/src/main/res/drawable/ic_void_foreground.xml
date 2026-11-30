@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- VOID launcher mark: a black-hole ring inside the O of a wide VOID wordmark. Kept vector so the adaptive
-     icon needs no raster buckets; the pot vector stays untouched for SimmeringPot and notifications. -->
+     icon needs no raster buckets and notifications can use it as a monochrome small icon. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"

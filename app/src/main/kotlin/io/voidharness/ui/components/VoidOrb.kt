@@ -24,7 +24,7 @@ import kotlinx.coroutines.isActive
 private const val FINALE_MS = 550L
 private const val TAU = 2f * 3.14159265f
 
-/** The AGSL orb on API 33+, falling back to the simmering pot so no device gets a blank indicator. */
+/** The AGSL orb on API 33+, falling back to a themed VOID ring so no device gets a blank indicator. */
 @Composable
 internal fun VoidOrb(
   modifier: Modifier = Modifier,
@@ -36,7 +36,7 @@ internal fun VoidOrb(
 ) {
   val handle = OrbShader.rememberOrbShaders()
   if (handle == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-    SimmeringPot(modifier = modifier, size = size, tint = tint)
+    VoidRing(modifier = modifier, size = size, tint = tint)
     return
   }
   ShaderVoidOrb(handle, modifier, size, mood, userLevel, agentLevel)

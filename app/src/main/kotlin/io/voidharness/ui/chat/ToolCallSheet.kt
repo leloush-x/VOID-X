@@ -34,8 +34,8 @@ import io.voidharness.agent.parsePartialJsonObject
 import io.voidharness.ui.components.CodeBox
 import io.voidharness.ui.components.CodeText
 import io.voidharness.ui.components.LucideIcon
-import io.voidharness.ui.components.SimmeringPot
 import io.voidharness.ui.components.VoidMarkdown
+import io.voidharness.ui.components.VoidRing
 import io.voidharness.ui.components.VoidSheet
 import io.voidharness.ui.components.fileLanguage
 import io.voidharness.ui.components.rememberHighlightedCode
@@ -129,7 +129,7 @@ private fun SheetTitle(presentation: ToolPresentation, subtitle: String?, copyTe
     horizontalArrangement = Arrangement.spacedBy(VoidTokens.Spacing.s8),
   ) {
     if (presentation.running) {
-      SimmeringPot()
+      VoidRing()
     } else {
       LucideIcon(
         icon = presentation.icon,
@@ -219,7 +219,7 @@ private fun RunningLine() {
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(VoidTokens.Spacing.s8),
   ) {
-    SimmeringPot(size = VoidTokens.IconSize.sm)
+    VoidRing(size = VoidTokens.IconSize.sm)
     Text(
       text = stringResource(R.string.chat_running),
       color = voidColors.foregroundMuted,

@@ -40,10 +40,10 @@ import io.voidharness.ui.auth.ProviderLogo
 import io.voidharness.ui.components.HeaderBar
 import io.voidharness.ui.components.IconButton28
 import io.voidharness.ui.components.LucideIcon
-import io.voidharness.ui.components.SimmeringPot
 import io.voidharness.ui.components.SnackbarStack
 import io.voidharness.ui.components.SnackbarStackState
 import io.voidharness.ui.components.StatusDot
+import io.voidharness.ui.components.VoidRing
 import io.voidharness.ui.theme.VoidTokens
 import io.voidharness.ui.theme.voidColors
 import java.io.IOException
@@ -80,7 +80,9 @@ internal fun ProvidersScreen(
     val custom = current?.custom.orEmpty()
     when {
       current == null && refreshError == null ->
-        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { SimmeringPot() }
+        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+          VoidRing(contentDescription = stringResource(R.string.chat_loading))
+        }
 
       signedIn.isEmpty() && custom.isEmpty() -> SettingsCaption(text = stringResource(R.string.providers_empty))
 

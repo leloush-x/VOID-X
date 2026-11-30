@@ -12,8 +12,8 @@ import io.voidharness.AppGraph
 import io.voidharness.R
 import io.voidharness.host.HostRejected
 import io.voidharness.ui.chat.TextInputDialog
-import io.voidharness.ui.components.SimmeringPot
 import io.voidharness.ui.components.SnackbarStackState
+import io.voidharness.ui.components.VoidRing
 import java.io.IOException
 import kotlinx.coroutines.launch
 
@@ -31,7 +31,7 @@ internal fun InstallPackageRow(graph: AppGraph, snackbar: SnackbarStackState) {
     enabled = !installing,
     onClick = { source = "" },
   ) {
-    if (installing) SimmeringPot()
+    if (installing) VoidRing()
   }
   val initial = source ?: return
   TextInputDialog(

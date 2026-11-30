@@ -72,7 +72,7 @@ import io.voidharness.R
 import io.voidharness.ui.components.IconButton28
 import io.voidharness.ui.components.LucideIcon
 import io.voidharness.ui.components.SheetRow
-import io.voidharness.ui.components.SimmeringPot
+import io.voidharness.ui.components.VoidRing
 import io.voidharness.ui.components.VoidSheet
 import io.voidharness.ui.components.atMostHalfTall
 import io.voidharness.ui.theme.VoidTokens
@@ -467,7 +467,7 @@ private fun PrimaryButton(action: PrimaryAction, onSend: () -> Unit, onStop: () 
       modifier = Modifier.size(28.dp).clip(CircleShape).background(colors.accent),
       contentAlignment = Alignment.Center,
     ) {
-      SimmeringPot(tint = colors.accentForeground)
+      VoidRing(tint = colors.accentForeground, contentDescription = stringResource(R.string.chat_loading))
     }
 
     PrimaryAction.Send, PrimaryAction.Idle -> IconButton28(

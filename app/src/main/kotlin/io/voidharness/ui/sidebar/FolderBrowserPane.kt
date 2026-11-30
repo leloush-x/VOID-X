@@ -47,7 +47,7 @@ import io.voidharness.host.HostRejected
 import io.voidharness.ui.components.LucideIcon
 import io.voidharness.ui.components.SearchField
 import io.voidharness.ui.components.SheetRow
-import io.voidharness.ui.components.SimmeringPot
+import io.voidharness.ui.components.VoidRing
 import io.voidharness.ui.onboarding.PrimaryButton
 import io.voidharness.ui.theme.VoidTokens
 import io.voidharness.ui.theme.voidColors
@@ -124,7 +124,7 @@ private fun ColumnScope.Browser(
       maxLines = 1,
       overflow = TextOverflow.MiddleEllipsis,
     )
-    if (state.loading) SimmeringPot()
+    if (state.loading) VoidRing()
   }
   val added = listing != null && isWorkspace(listing.path)
   PrimaryButton(

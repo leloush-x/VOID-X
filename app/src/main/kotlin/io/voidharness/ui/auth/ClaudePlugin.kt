@@ -22,7 +22,7 @@ import io.voidharness.R
 import io.voidharness.appGraph
 import io.voidharness.host.HostRejected
 import io.voidharness.ui.components.LucideIcon
-import io.voidharness.ui.components.SimmeringPot
+import io.voidharness.ui.components.VoidRing
 import io.voidharness.ui.theme.VoidTokens
 import io.voidharness.ui.theme.voidColors
 import java.io.IOException
@@ -106,7 +106,7 @@ private fun PluginStepContent(step: PluginStep, onSkip: () -> Unit, onInstall: (
 
     is PluginStep.Installing -> {
       LeadingRow(text = stringResource(R.string.claude_plugin_installing), color = colors.foregroundMuted) {
-        SimmeringPot()
+        VoidRing()
       }
       step.line?.let {
         Text(

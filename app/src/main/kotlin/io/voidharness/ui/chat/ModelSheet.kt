@@ -29,7 +29,7 @@ import io.voidharness.appGraph
 import io.voidharness.ui.components.LucideIcon
 import io.voidharness.ui.components.SearchField
 import io.voidharness.ui.components.SheetRow
-import io.voidharness.ui.components.SimmeringPot
+import io.voidharness.ui.components.VoidRing
 import io.voidharness.ui.components.VoidSheet
 import io.voidharness.ui.theme.VoidTokens
 import io.voidharness.ui.theme.voidColors
@@ -156,7 +156,9 @@ private fun SheetTitle(text: String) {
 
 @Composable
 private fun Loading() {
-  Box(modifier = Modifier.fillMaxWidth().height(44.dp), contentAlignment = Alignment.Center) { SimmeringPot() }
+  Box(modifier = Modifier.fillMaxWidth().height(44.dp), contentAlignment = Alignment.Center) {
+    VoidRing(contentDescription = stringResource(R.string.chat_loading))
+  }
 }
 
 @Composable

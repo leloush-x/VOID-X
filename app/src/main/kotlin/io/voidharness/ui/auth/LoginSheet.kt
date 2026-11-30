@@ -43,7 +43,7 @@ import io.voidharness.appGraph
 import io.voidharness.ui.components.IconButton28
 import io.voidharness.ui.components.LucideIcon
 import io.voidharness.ui.components.SheetRow
-import io.voidharness.ui.components.SimmeringPot
+import io.voidharness.ui.components.VoidRing
 import io.voidharness.ui.components.VoidSheet
 import io.voidharness.ui.settings.copyToClipboard
 import io.voidharness.ui.settings.subscriptions
@@ -151,7 +151,7 @@ private fun RunningContent(flow: LoginFlowState, onOpen: (String) -> Unit) {
   val status = flow.status
   val prompt = flow.prompt
   if (browser == null && deviceCode == null && status == null && prompt == null) {
-    LeadingRow(text = stringResource(R.string.login_starting), color = voidColors.foregroundMuted) { SimmeringPot() }
+    LeadingRow(text = stringResource(R.string.login_starting), color = voidColors.foregroundMuted) { VoidRing() }
   }
   browser?.let { BrowserBlock(step = it, onOpen = onOpen) }
   deviceCode?.let { DeviceCodeBlock(step = it, onOpen = onOpen) }
@@ -173,7 +173,7 @@ private fun RunningContent(flow: LoginFlowState, onOpen: (String) -> Unit) {
 @Composable
 private fun BrowserBlock(step: BrowserStep, onOpen: (String) -> Unit) {
   Column(verticalArrangement = Arrangement.spacedBy(VoidTokens.Spacing.s8)) {
-    LeadingRow(text = stringResource(R.string.login_browser)) { SimmeringPot() }
+    LeadingRow(text = stringResource(R.string.login_browser)) { VoidRing() }
     step.instructions?.let {
       Text(text = it, color = voidColors.foregroundMuted, fontSize = VoidTokens.FontSize.base)
     }

@@ -16,7 +16,7 @@ import kotlin.math.min
 
 /**
  * Loads shader_03 and binds the recovered Wisp Orb uniforms. Requires API 33+; below that the caller falls back
- * to the simmering pot. All nine AGSL uniforms are packed exactly as the original renderer does.
+ * to an earlier loading indicator that has since been removed. All nine AGSL uniforms are packed exactly as the original renderer does.
  */
 object OrbShader {
   /** EmptyGlyphBreath: omega = 2*pi / max(0.2, period), value = 0.5 - cos(phase) * 0.5. */
