@@ -310,7 +310,11 @@ internal fun BoxScope.RemoveBadge(onRemove: () -> Unit) {
     contentAlignment = Alignment.Center,
   ) {
     Box(
-      modifier = Modifier.size(20.dp).clip(CircleShape).background(colors.surface2).border(1.dp, colors.border, CircleShape),
+      modifier = Modifier
+        .size(20.dp)
+        .clip(CircleShape)
+        .background(colors.surface2)
+        .border(1.dp, colors.border, CircleShape),
       contentAlignment = Alignment.Center,
     ) {
       LucideIcon(
