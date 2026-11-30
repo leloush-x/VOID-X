@@ -21,7 +21,7 @@ import java.io.IOException
 import kotlinx.coroutines.launch
 
 @Composable
-private fun NoticeSettingsSection(graph: AppGraph, snackbar: SnackbarStackState) {
+internal fun NoticeSettingsSection(graph: AppGraph, snackbar: SnackbarStackState) {
   val scope = rememberCoroutineScope()
   val failed = stringResource(R.string.provider_failed)
   val showFailure = { scope.launch { snackbar.show(failed) } }
