@@ -136,6 +136,7 @@ private val templates: Map<String, Template> = mapOf(
   "backup_from_newer_void" to Template.Text(R.string.host_backup_from_newer_fang),
   "backup_unreadable" to Template.Text(R.string.host_backup_unreadable),
   "backup_missing" to Template.Text(R.string.host_backup_missing),
+  "backup_too_large" to Template.Text(R.string.host_backup_too_large),
   "backup_path_outside_config" to Template.Text(R.string.host_backup_path_outside_config, listOf("path")),
   "backup_path_unsafe" to Template.Text(R.string.host_backup_path_unsafe, listOf("path")),
   "backup_holds_excluded" to Template.Text(R.string.host_backup_holds_excluded, listOf("name")),

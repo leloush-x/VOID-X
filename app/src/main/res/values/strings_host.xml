@@ -68,6 +68,7 @@
     <string name="host_backup_from_newer_fang">This backup is from a newer ᴠᴏɪᴅ x; update ᴠᴏɪᴅ x to restore it</string>
     <string name="host_backup_unreadable">This file can\'t be read as a backup</string>
     <string name="host_backup_missing">This backup no longer exists</string>
+    <string name="host_backup_too_large">This backup is too large to restore safely</string>
     <!-- %1$s: a path inside the backup file. -->
     <string name="host_backup_path_outside_config">The backup holds a file outside the configuration: <xliff:g id="path" example="other/settings.json">%1$s</xliff:g></string>
     <!-- %1$s: a path inside the backup file, such as one with ".." in it. -->
