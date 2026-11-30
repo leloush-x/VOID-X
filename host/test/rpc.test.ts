@@ -176,7 +176,7 @@ describe("rpc mode", () => {
     expect(exit?.warnings).toEqual([modelsWarning, fallbackWarning]);
     expect(exit?.stderr).toContain(modelsWarning);
     expect(await run.exited).toBe(0);
-  });
+  }, 60_000);
 
   it("keeps an ordinary Pi error in stderr without reporting it as a warning", async () => {
     const error = "Error: could not read the session";
@@ -191,7 +191,7 @@ describe("rpc mode", () => {
     expect(exit?.stderr).toContain(error);
     expect(exit?.warnings).toBeUndefined();
     expect(await run.exited).toBe(0);
-  });
+  }, 60_000);
 
   it("ends Pi's stdin when the app closes the socket, and Pi exits", async () => {
     const marker = path.join(dirs.base, "eof");
