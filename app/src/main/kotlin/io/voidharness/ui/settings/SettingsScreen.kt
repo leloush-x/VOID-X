@@ -50,6 +50,7 @@ import io.voidharness.ui.theme.VoidTokens
 import io.voidharness.ui.theme.themeState
 import io.voidharness.ui.theme.voidColors
 import java.security.MessageDigest
+import kotlinx.coroutines.launch
 
 /** Paseo-style settings: providers, agent, appearance, notifications, Wolfi OS, advanced and about cards under a header. */
 @Composable
