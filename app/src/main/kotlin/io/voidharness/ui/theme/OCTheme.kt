@@ -9,11 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.voidharness.R
-import io.voidharness.appGraph
 
 /** The palette family picked in Settings; [Void] keeps the app's original three palettes. */
 enum class CuratedTheme(val rawValue: String) {
@@ -100,18 +96,5 @@ fun resolvedVoidColors(mode: ThemeMode, selectedTheme: CuratedTheme): VoidColors
     CuratedTheme.RosePine -> if (dark) RosePineDarkVoidColors else RosePineLightVoidColors
 
     CuratedTheme.GitHub -> if (dark) GitHubDarkVoidColors else GitHubLightVoidColors
-  }.withCustomAccent()
-}
-
-/** Applies a user-picked custom accent colour, keeping the palette's other roles and a readable on-accent colour. */
-private fun VoidColors.withCustomAccent(): VoidColors {
-  val context = LocalContext.current
-  val accent by context.appGraph.preferences.accentColor.collectAsStateWithLifecycle()
-  return if (accent == 0) this else copy(accent = accent, accentForeground = accent.accentForeground())
-}
-
-/** The white-or-black text colour that sits on [accent], chosen by relative luminance. */
-private fun Color.accentForeground(): Color {
-  val lum = 0.299f * red(this) + 0.587f * green(this) + 0.114f * blue(this)
-  return if (lum / 255f > 0.5f) Color(0xFF000000) else Color(0xFFFFFFFF)
+  }
 }

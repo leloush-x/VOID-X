@@ -1,29 +1,20 @@
-@file:Suppress("TooManyFunctions")
-
 package io.voidharness.ui.settings
 
 import android.content.Context
 import android.content.pm.PackageManager
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,12 +25,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.voidharness.AppGraph
 import io.voidharness.R
@@ -52,15 +40,12 @@ import io.voidharness.ui.chat.ConfirmDialog
 import io.voidharness.ui.components.HeaderBar
 import io.voidharness.ui.components.IconButton28
 import io.voidharness.ui.components.LucideIcon
-import io.voidharness.ui.components.PrimaryTonalCard
 import io.voidharness.ui.components.SnackbarStack
 import io.voidharness.ui.components.SnackbarStackState
 import io.voidharness.ui.components.VoidRing
 import io.voidharness.ui.theme.ThemeMode
 import io.voidharness.ui.theme.ThemePreview
-import io.voidharness.ui.theme.ThemeState
 import io.voidharness.ui.theme.ThemeSwatchRow
-import io.voidharness.ui.theme.VoidColors
 import io.voidharness.ui.theme.VoidTokens
 import io.voidharness.ui.theme.themeState
 import io.voidharness.ui.theme.voidColors
@@ -108,27 +93,6 @@ internal fun SettingsScreen(
   }
 }
 
-/** Profile hero for the settings screen: the chosen palette and mode in a tonal card (one hero per screen). */
-@Composable
-private fun SettingsHero(selection: ThemeState) {
-  val colors = voidColors
-  val selected = selection.selectedTheme
-  PrimaryTonalCard(modifier = Modifier.fillMaxWidth()) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-      Text(
-        text = stringResource(selected.titleRes),
-        style = MaterialTheme.typography.headlineMedium,
-        color = colors.accentForeground,
-      )
-      Text(
-        text = selection.mode.name.lowercase().capitalize(),
-        color = colors.accentForeground.copy(alpha = 0.9f),
-        fontSize = VoidTokens.FontSize.sm,
-      )
-    }
-  }
-}
-
 @Composable
 private fun SettingsContent(
   graph: AppGraph,
@@ -152,7 +116,6 @@ private fun SettingsContent(
       modifier = Modifier.widthIn(max = VoidTokens.contentMaxWidth).fillMaxWidth(),
       verticalArrangement = Arrangement.spacedBy(VoidTokens.Spacing.s24),
     ) {
-      SettingsHero(preferences = graph.preferences, selection = themeState)
       ProvidersSection(onOpenProviders = onOpenProviders)
       AgentSection(graph = graph, snackbar = snackbar, onOpenBackups = onOpenBackups)
       NoticeSettingsSection(graph = graph, snackbar = snackbar)
@@ -324,7 +287,6 @@ private fun ExtensionsSection(graph: AppGraph, snackbar: SnackbarStackState) {
 private fun AppearanceSection(preferences: Preferences) {
   val theme by preferences.theme.collectAsStateWithLifecycle()
   val selection = themeState
-  val currentAccent by preferences.accentColor.collectAsStateWithLifecycle()
   SettingsSection(title = stringResource(R.string.settings_section_appearance)) {
     ThemePreview(
       mode = theme,
@@ -369,8 +331,6 @@ private fun AppearanceSection(preferences: Preferences) {
         )
       }
     }
-    SettingsCaption(text = stringResource(R.string.settings_accent_color_summary))
-    AccentSwatches(currentAccent = currentAccent, preferences = preferences, colors = voidColors)
   }
   if (theme == ThemeMode.AMOLED) {
     SettingsCaption(text = stringResource(R.string.settings_theme_amoled_summary))
@@ -456,45 +416,4 @@ private fun signingCertificate(context: Context): String {
     ?: return ""
   val digest = MessageDigest.getInstance("SHA-256").digest(signature.toByteArray()).toHexString()
   return digest.take(16)
-}
-
-/** A swatch the user taps to pick the accent colour; 0 keeps the palette's own accent. */
-private data class AccentSwatch(val name: String, val color: Int)
-
-private val AccentSwatchesList = listOf(
-  AccentSwatch("Default", 0),
-  AccentSwatch("Terracotta", 0xFFDD774E),
-  AccentSwatch("Blue", 0xFF3B82F6),
-  AccentSwatch("Green", 0xFF10B981),
-  AccentSwatch("Rose", 0xFFE11D48),
-)
-
-/** A row of accent-colour dots; the chosen one keeps the settings palette's accent until changed. */
-@Composable
-private fun AccentSwatches(currentAccent: Int, preferences: Preferences, colors: VoidColors) {
-  Row(
-    modifier = Modifier.fillMaxWidth(),
-    horizontalArrangement = Arrangement.spacedBy(VoidTokens.Spacing.s8),
-    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-  ) {
-    AccentSwatchesList.forEach { swatch ->
-      val selected = currentAccent == swatch.color
-      val swatchColor = if (swatch.color == 0) colors.accent else androidx.compose.ui.graphics.Color(swatch.color)
-      Box(
-        modifier =
-          Modifier
-            .size(24.dp)
-            .clip(CircleShape)
-            .background(swatchColor)
-            .border(if (selected) 2.dp else 0.dp, colors.foreground, CircleShape)
-            .clickable(onClick = { preferences.setAccentColor(swatch.color) })
-            .alpha(if (selected) 1f else 0.7f),
-        contentAlignment = Alignment.Center,
-      ) {
-        if (selected) {
-          Box(modifier = Modifier.size(10.dp).clip(CircleShape).background(colors.accentForeground))
-        }
-      }
-    }
-  }
 }

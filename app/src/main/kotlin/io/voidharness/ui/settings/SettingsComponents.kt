@@ -4,13 +4,9 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.annotation.DrawableRes
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,8 +23,6 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -41,7 +35,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -50,12 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.voidharness.R
 import io.voidharness.ui.components.LucideIcon
-import io.voidharness.ui.theme.ExpressiveHaptic
-import io.voidharness.ui.theme.M3EShape
-import io.voidharness.ui.theme.M3ESpring
 import io.voidharness.ui.theme.VoidTokens
-import io.voidharness.ui.theme.expressiveHaptic
-import io.voidharness.ui.theme.rememberReducedMotion
 import io.voidharness.ui.theme.voidColors
 
 /** Paseo settings section: an optional 12sp muted title over a bordered surface1 card. */
@@ -106,31 +94,14 @@ internal fun SettingsRow(
   trailing: @Composable RowScope.() -> Unit = {},
 ) {
   val colors = voidColors
-  val interactionSource = remember { MutableInteractionSource() }
-  val pressed by collectIsPressedAsState(interactionSource = interactionSource, initial = false)
-  val reducedMotion = rememberReducedMotion()
-  val targetRadius = if (pressed && onClick != null) M3EShape.md else M3EShape.full
-  val animatedRadius = animateDpAsState(
-    targetValue = targetRadius,
-    animationSpec = if (reducedMotion) tween(durationMillis = 0) else M3ESpring.defaultSpatial,
-    label = "settingsRowMorph",
-  ).value
-  val view = LocalView.current
-  LaunchedEffect(pressed) {
-    if (pressed && enabled && onClick != null) {
-      view.expressiveHaptic(ExpressiveHaptic.Tap)
-    }
-  }
   Row(
     modifier =
       modifier
         .fillMaxWidth()
         .heightIn(min = 56.dp)
         .alpha(if (enabled) 1f else 0.5f)
-        .clickable(interactionSource = interactionSource, onClick = onClick, enabled = enabled)
-        .padding(horizontal = VoidTokens.Spacing.s16, vertical = VoidTokens.Spacing.s8)
-        .clip(RoundedCornerShape(animatedRadius))
-        .background(if (pressed && onClick != null) colors.surface2 else Color.Transparent),
+        .then(if (onClick != null) Modifier.clickable(enabled = enabled, onClick = onClick) else Modifier)
+        .padding(horizontal = VoidTokens.Spacing.s16, vertical = VoidTokens.Spacing.s8),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(VoidTokens.Spacing.s12),
   ) {
