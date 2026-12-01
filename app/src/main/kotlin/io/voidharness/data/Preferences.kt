@@ -31,6 +31,7 @@ internal class Preferences(context: Context) {
   }
   private val curatedThemeState =
     MutableStateFlow(prefs.getString(CURATED_THEME, null) ?: CuratedTheme.Void.rawValue)
+  private val accentColorState = MutableStateFlow(prefs.getInt(ACCENT_COLOR, 0))
   private val lastProjectCwdState = MutableStateFlow(prefs.getString(LAST_PROJECT_CWD, null))
   private val workspacesState = MutableStateFlow(readWorkspaces())
   private val archivedState = MutableStateFlow(readArchived())
@@ -61,6 +62,9 @@ internal class Preferences(context: Context) {
 
   /** The curated palette family's raw value, persisted across restarts. */
   val curatedTheme: StateFlow<String> = curatedThemeState.asStateFlow()
+
+  /** A custom accent colour the user picked, or 0 to keep the palette's own accent. */
+  val accentColor: StateFlow<Int> = accentColorState.asStateFlow()
 
   /** The workspace folder last opened, or last started a chat in, from the sidebar. */
   val lastProjectCwd: StateFlow<String?> = lastProjectCwdState.asStateFlow()
@@ -127,6 +131,11 @@ internal class Preferences(context: Context) {
   fun setCuratedTheme(raw: String) {
     prefs.edit { putString(CURATED_THEME, raw) }
     curatedThemeState.value = raw
+  }
+
+  fun setAccentColor(accent: Int) {
+    prefs.edit { putInt(ACCENT_COLOR, accent) }
+    accentColorState.value = accent
   }
 
   fun setLastProjectCwd(cwd: String?) {
@@ -305,6 +314,7 @@ internal class Preferences(context: Context) {
     const val SETUP_PAGES_PASSED = "setupPagesPassed"
     const val THEME = "theme"
     const val CURATED_THEME = "curatedTheme"
+    const val ACCENT_COLOR = "accentColor"
     const val LAST_PROJECT_CWD = "lastProjectCwd"
     const val WORKSPACES = "workspaces"
     const val ARCHIVED_SESSIONS = "archivedSessions"
