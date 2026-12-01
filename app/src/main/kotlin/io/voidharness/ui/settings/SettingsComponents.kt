@@ -4,12 +4,12 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.annotation.DrawableRes
-import androidx.compose.animation.animateDpAsState
-import androidx.compose.animation.tween
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -105,7 +105,7 @@ internal fun SettingsRow(
   trailing: @Composable RowScope.() -> Unit = {},
 ) {
   val colors = voidColors
-  val interactionSource = remember { InteractionSource() }
+  val interactionSource = remember { MutableInteractionSource() }
   val pressed by collectIsPressedAsState(interactionSource = interactionSource, initial = false)
   val reducedMotion = rememberReducedMotion()
   val targetRadius = if (pressed && onClick != null) M3EShape.md else M3EShape.full
