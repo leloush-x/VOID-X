@@ -2,6 +2,8 @@ package io.voidharness.ui.components
 
 import androidx.compose.animation.animateDpAsState
 import androidx.compose.animation.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -13,6 +15,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
@@ -36,7 +39,6 @@ fun PressMorphButton(
   size: Dp = 28.dp,
   background: androidx.compose.ui.graphics.Color = voidColors.surface2,
   borderColor: androidx.compose.ui.graphics.Color? = null,
-  tint: androidx.compose.ui.graphics.Color = voidColors.foreground,
   interactionSource: InteractionSource = remember { InteractionSource() },
 ) {
   val colors = voidColors

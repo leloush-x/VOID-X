@@ -5,19 +5,19 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Shape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.voidharness.ui.theme.M3EShape
 import io.voidharness.ui.theme.M3EType
 import io.voidharness.ui.theme.VoidTokens.FontSize
@@ -54,14 +54,13 @@ fun HeroValue(
 }
 
 /**
- * A tonal container card: shape-xl rounded rectangle on primary/secondary/tertiary-container, with the matching
- * on-* text colour. No dividers, no edge stripes — tone does the separating.
+ * A tonal container card: shape-xl rounded rectangle on a tonal fill. No dividers, no edge stripes — tone does the
+ * separating.
  */
 @Composable
 fun TonalCard(
   container: Color,
-  onContainer: Color,
-  shape: androidx.compose.ui.geometry.Shape = RoundedCornerShape(M3EShape.card),
+  shape: Shape = RoundedCornerShape(M3EShape.card),
   modifier: Modifier = Modifier,
   content: @Composable () -> Unit,
 ) {
@@ -70,15 +69,15 @@ fun TonalCard(
     contentAlignment = Alignment.Center,
   ) {
     Column(
-      modifier = Modifier.padding(Spacing.s5),
+      modifier = Modifier.padding(Spacing.s16),
       content = content,
     )
   }
 }
 
-/** Convenience tonal card using Void's accent as primary-container. */
+/** Convenience tonal card using Void's accent as the primary container. */
 @Composable
 fun PrimaryTonalCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
   val colors = voidColors
-  TonalCard(container = colors.accent, onContainer = colors.accentForeground, modifier = modifier, content = content)
+  TonalCard(container = colors.accent, modifier = modifier, content = content)
 }
