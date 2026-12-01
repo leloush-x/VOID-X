@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.voidharness.AppGraph
 import io.voidharness.R
@@ -59,6 +60,7 @@ import io.voidharness.ui.theme.ThemeMode
 import io.voidharness.ui.theme.ThemePreview
 import io.voidharness.ui.theme.ThemeState
 import io.voidharness.ui.theme.ThemeSwatchRow
+import io.voidharness.ui.theme.VoidColors
 import io.voidharness.ui.theme.VoidTokens
 import io.voidharness.ui.theme.themeState
 import io.voidharness.ui.theme.voidColors

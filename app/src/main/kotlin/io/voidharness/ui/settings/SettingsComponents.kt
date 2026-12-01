@@ -54,6 +54,7 @@ import io.voidharness.ui.theme.ExpressiveHaptic
 import io.voidharness.ui.theme.M3EShape
 import io.voidharness.ui.theme.M3ESpring
 import io.voidharness.ui.theme.VoidTokens
+import io.voidharness.ui.theme.expressiveHaptic
 import io.voidharness.ui.theme.rememberReducedMotion
 import io.voidharness.ui.theme.voidColors
 
@@ -109,11 +110,11 @@ internal fun SettingsRow(
   val pressed by collectIsPressedAsState(interactionSource = interactionSource, initial = false)
   val reducedMotion = rememberReducedMotion()
   val targetRadius = if (pressed && onClick != null) M3EShape.md else M3EShape.full
-  val animatedRadius by animateDpAsState(
+  val animatedRadius = animateDpAsState(
     targetValue = targetRadius,
     animationSpec = if (reducedMotion) tween(durationMillis = 0) else M3ESpring.defaultSpatial,
     label = "settingsRowMorph",
-  )
+  ).value
   val view = LocalView.current
   LaunchedEffect(pressed) {
     if (pressed && enabled && onClick != null) {

@@ -3,6 +3,7 @@ package io.voidharness.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -62,22 +63,21 @@ fun TonalCard(
   container: Color,
   shape: Shape = RoundedCornerShape(M3EShape.card),
   modifier: Modifier = Modifier,
-  content: @Composable () -> Unit,
+  content: @Composable ColumnScope.() -> Unit,
 ) {
   Box(
     modifier = modifier.clip(shape).background(container),
     contentAlignment = Alignment.Center,
   ) {
-    Column(
-      modifier = Modifier.padding(Spacing.s16),
-      content = content,
-    )
+    Column(modifier = Modifier.padding(Spacing.s16)) {
+      content()
+    }
   }
 }
 
 /** Convenience tonal card using Void's accent as the primary container. */
 @Composable
-fun PrimaryTonalCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun PrimaryTonalCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
   val colors = voidColors
   TonalCard(container = colors.accent, modifier = modifier, content = content)
 }
